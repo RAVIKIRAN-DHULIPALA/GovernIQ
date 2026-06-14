@@ -1,0 +1,109 @@
+{
+  "_metadata": {
+    "description": "Fabric IQ semantic ontology seed for GovernIQ — ISO 42001 compliance intelligence",
+    "classification": "SYNTHETIC — For hackathon demonstration only",
+    "version": "1.0",
+    "date": "June 2026"
+  },
+
+  "ontology": {
+    "description": "Semantic model for ISO 42001 AI Management System compliance reasoning",
+    "entities": ["Organisation", "Product", "Feature", "RiskTier", "Control", "Policy", "Evidence", "ComplianceStatus"],
+    "relationships": [
+      "Organisation HAS_MANY Products",
+      "Product HAS_MANY Features",
+      "Feature HAS RiskTier",
+      "Feature TRIGGERS Controls",
+      "Control MAPS_TO Policy",
+      "Policy REQUIRES Evidence",
+      "Evidence HAS ComplianceStatus"
+    ]
+  },
+
+  "risk_tiers": [
+    {
+      "tier": "Low",
+      "description": "Minimal impact on individuals or society. No personal data. No autonomous decisions.",
+      "examples": ["Internal analytics dashboard", "Code formatting tool", "Static document search"],
+      "mandatory_controls": ["A.2.1", "A.6.3"],
+      "recommended_controls": ["A.6.4", "A.9.1"],
+      "assessment_frequency": "Annual"
+    },
+    {
+      "tier": "Medium",
+      "description": "Moderate impact. Uses personal data or makes recommendations that affect individuals.",
+      "examples": ["Document Q&A over business data", "Employee productivity analytics", "Customer support chatbot"],
+      "mandatory_controls": ["A.2.1", "A.5.1", "A.6.1", "A.6.3", "A.6.4", "A.8.1", "A.8.2", "A.9.1"],
+      "recommended_controls": ["A.7.1", "A.7.2", "A.8.3", "A.9.2"],
+      "assessment_frequency": "Bi-annual"
+    },
+    {
+      "tier": "High",
+      "description": "Significant impact. Autonomous decisions affecting employment, finances, or access to services.",
+      "examples": ["AI interview scoring", "Loan eligibility AI", "Automated HR decisions", "Customer-facing voice AI"],
+      "mandatory_controls": ["A.2.1", "A.5.1", "A.5.2", "A.6.1", "A.6.2", "A.6.3", "A.6.4", "A.6.5", "A.7.1", "A.8.1", "A.8.2", "A.8.4", "A.9.1", "A.9.2"],
+      "recommended_controls": ["A.6.6", "A.7.2", "A.7.3", "A.9.3", "A.10.2"],
+      "assessment_frequency": "Per feature release"
+    },
+    {
+      "tier": "Critical",
+      "description": "Severe impact. Involves vulnerable populations, medical data, minors, or life-affecting autonomous decisions.",
+      "examples": ["Medical AI systems", "AI for children/minors", "Criminal justice AI", "Financial trading AI"],
+      "mandatory_controls": ["A.2.1", "A.5.1", "A.5.2", "A.6.1", "A.6.2", "A.6.3", "A.6.4", "A.6.5", "A.6.6", "A.7.1", "A.7.2", "A.7.3", "A.8.1", "A.8.2", "A.8.3", "A.8.4", "A.9.1", "A.9.2", "A.9.3", "A.10.1"],
+      "recommended_controls": ["A.10.2", "A.10.3"],
+      "assessment_frequency": "Per sprint/feature"
+    }
+  ],
+
+  "control_catalogue": [
+    { "id": "A.2.1", "name": "AI Policy", "domain": "Policies", "complexity": "Low", "typical_evidence": "Published AI policy document, sign-off record" },
+    { "id": "A.2.2", "name": "AI Policy Communication", "domain": "Policies", "complexity": "Low", "typical_evidence": "Training records, communication logs" },
+    { "id": "A.3.1", "name": "Roles and Responsibilities", "domain": "Organisation", "complexity": "Low", "typical_evidence": "RACI matrix, job descriptions" },
+    { "id": "A.3.2", "name": "Reporting", "domain": "Organisation", "complexity": "Medium", "typical_evidence": "Governance board minutes, reporting templates" },
+    { "id": "A.4.1", "name": "Impact Assessment Resources", "domain": "Resources", "complexity": "Medium", "typical_evidence": "Impact assessment template, completed assessments" },
+    { "id": "A.4.2", "name": "Competence for AI", "domain": "Resources", "complexity": "Medium", "typical_evidence": "Training completion records, competency framework" },
+    { "id": "A.5.1", "name": "AI System Impact Assessment Process", "domain": "Impact", "complexity": "High", "typical_evidence": "Impact assessment process document, completed per-product assessments" },
+    { "id": "A.5.2", "name": "Documentation of AI System Impacts", "domain": "Impact", "complexity": "High", "typical_evidence": "Impact register, per-feature impact records" },
+    { "id": "A.6.1", "name": "AI System Risk Assessment", "domain": "Life Cycle", "complexity": "High", "typical_evidence": "Risk register, per-feature risk assessment records" },
+    { "id": "A.6.2", "name": "Data Governance for AI", "domain": "Life Cycle", "complexity": "High", "typical_evidence": "Data classification policy, data flow diagrams, DPIAs" },
+    { "id": "A.6.3", "name": "AI System Development", "domain": "Life Cycle", "complexity": "Medium", "typical_evidence": "SDLC documentation, AI-specific development checkpoints" },
+    { "id": "A.6.4", "name": "AI System Testing", "domain": "Life Cycle", "complexity": "Medium", "typical_evidence": "Test plans, bias testing records, validation reports" },
+    { "id": "A.6.5", "name": "AI System Deployment", "domain": "Life Cycle", "complexity": "Medium", "typical_evidence": "Deployment runbook, governance sign-off records" },
+    { "id": "A.6.6", "name": "AI System Operation and Monitoring", "domain": "Life Cycle", "complexity": "High", "typical_evidence": "Monitoring dashboard, alert configurations, incident logs" },
+    { "id": "A.6.7", "name": "AI System Decommissioning", "domain": "Life Cycle", "complexity": "Low", "typical_evidence": "Decommissioning procedure, data disposal records" },
+    { "id": "A.7.1", "name": "Data Management", "domain": "Data", "complexity": "Medium", "typical_evidence": "Data inventory, lineage documentation" },
+    { "id": "A.7.2", "name": "Data Quality", "domain": "Data", "complexity": "Medium", "typical_evidence": "Data quality metrics, validation procedures" },
+    { "id": "A.7.3", "name": "Data Provenance", "domain": "Data", "complexity": "High", "typical_evidence": "Training data sources log, provenance records" },
+    { "id": "A.8.1", "name": "Transparency of AI Systems", "domain": "Information", "complexity": "Medium", "typical_evidence": "AI disclosure statements, product documentation" },
+    { "id": "A.8.2", "name": "Communication About Intended Use", "domain": "Information", "complexity": "Low", "typical_evidence": "User documentation, intended use statements" },
+    { "id": "A.8.3", "name": "Instructions for Use", "domain": "Information", "complexity": "Low", "typical_evidence": "User guides, usage instructions" },
+    { "id": "A.8.4", "name": "Third-Party AI Systems", "domain": "Information", "complexity": "High", "typical_evidence": "Vendor assessment records, third-party AI register, contracts" },
+    { "id": "A.9.1", "name": "Intended Use", "domain": "Use", "complexity": "Low", "typical_evidence": "Intended use documentation, technical enforcement records" },
+    { "id": "A.9.2", "name": "Human Oversight", "domain": "Use", "complexity": "High", "typical_evidence": "Human review workflows, override mechanisms, audit logs" },
+    { "id": "A.9.3", "name": "Responsibilities of the User", "domain": "Use", "complexity": "Medium", "typical_evidence": "Terms of service, acceptable use policy, user obligations" },
+    { "id": "A.10.1", "name": "AI in Supply Chain", "domain": "Third Party", "complexity": "High", "typical_evidence": "Supply chain risk assessment, vendor contracts" },
+    { "id": "A.10.2", "name": "Customers and Stakeholders", "domain": "Third Party", "complexity": "Medium", "typical_evidence": "Customer disclosure process, stakeholder register" },
+    { "id": "A.10.3", "name": "Responsible Use by Customers", "domain": "Third Party", "complexity": "Medium", "typical_evidence": "Acceptable use policy, contractual obligations" }
+  ],
+
+  "readiness_scoring": {
+    "description": "Scoring model used by Agent 4 (Readiness Scorer)",
+    "method": "Weighted control compliance score based on risk tier mandatory requirements",
+    "thresholds": {
+      "PASS": { "min_score": 80, "description": "All mandatory controls implemented. Approved to deploy." },
+      "APPROVE_WITH_CONDITIONS": { "min_score": 55, "description": "Most mandatory controls implemented. Specific conditions must be met before or shortly after deployment." },
+      "FAIL": { "min_score": 0, "description": "Critical gaps in mandatory controls. Deployment blocked until gaps are remediated." }
+    },
+    "severity_weights": {
+      "Not Started": 0,
+      "Partial": 0.5,
+      "Implemented": 1.0
+    },
+    "critical_gap_auto_fail": [
+      "A.6.2 Not Started when data_types includes personal_data or biometric or minor_data",
+      "A.9.2 Not Started when feature makes autonomous decisions affecting individuals",
+      "A.8.4 Not Started when third_party_ai is true and risk_tier is High or Critical",
+      "A.5.1 Not Started when risk_tier is High or Critical"
+    ]
+  }
+}

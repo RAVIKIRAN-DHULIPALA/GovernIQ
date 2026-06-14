@@ -1,0 +1,187 @@
+{
+  "_metadata": {
+    "description": "Synthetic organisation profile for GovernIQ hackathon demonstration",
+    "classification": "SYNTHETIC - Not real organisational data",
+    "standard": "ISO/IEC 42001:2023",
+    "generated_for": "Hackathon demonstration only",
+    "date": "June 2026"
+  },
+
+  "organisation": {
+    "id": "AXIOM-DEMO",
+    "name": "Axiom Software Solutions Pvt. Ltd.",
+    "industry": "AI Software Products",
+    "size": "51-200 employees",
+    "ai_maturity": "Developing",
+    "aims_overall_readiness": 44,
+    "aims_certification_target": "December 2026",
+    "last_internal_audit": "2026-03-15"
+  },
+
+  "products": [
+    {
+      "product_id": "PROD-001",
+      "name": "HireBot",
+      "description": "AI-powered interview and candidate evaluation platform with video proctoring",
+      "category": "HR Technology",
+      "ai_components": ["LLM scoring", "Computer vision proctoring", "Azure TTS/STT"],
+      "data_types": ["Personal data", "Biometric-adjacent (video)", "Employment data"],
+      "third_party_ai": true,
+      "third_party_vendors": ["Azure OpenAI", "Azure Cognitive Services"],
+      "deployment_status": "Production",
+      "user_count": 500,
+      "compliance_status": {
+        "overall_score": 61,
+        "last_assessed": "2026-02-10",
+        "implemented_controls": ["A.2.1", "A.3.1", "A.6.3", "A.9.1", "A.8.2", "A.4.2"],
+        "partial_controls": ["A.6.1", "A.6.4", "A.8.1", "A.9.2", "A.6.2"],
+        "gap_controls": ["A.5.2", "A.6.6", "A.8.4", "A.7.3"],
+        "critical_gaps": ["A.8.4 - No third-party vendor assessment for Azure AI services", "A.5.2 - Impact assessment not documented"]
+      }
+    },
+    {
+      "product_id": "PROD-002",
+      "name": "VoiceOrder",
+      "description": "Voice-based ordering agent for restaurants using real-time STT-LLM-TTS pipeline",
+      "category": "Voice AI",
+      "ai_components": ["Real-time STT", "LLM intent parsing", "TTS response generation"],
+      "data_types": ["Voice data", "Order data", "Customer preferences"],
+      "third_party_ai": true,
+      "third_party_vendors": ["Azure OpenAI", "LiveKit"],
+      "deployment_status": "Production",
+      "user_count": 2000,
+      "compliance_status": {
+        "overall_score": 38,
+        "last_assessed": "2026-01-20",
+        "implemented_controls": ["A.2.1", "A.9.1", "A.6.3"],
+        "partial_controls": ["A.6.1", "A.6.2", "A.8.1"],
+        "gap_controls": ["A.5.1", "A.5.2", "A.6.6", "A.7.3", "A.8.4", "A.9.2"],
+        "critical_gaps": ["A.5.1 - No impact assessment process for voice data capture", "A.8.4 - Third-party AI vendor (Azure OpenAI) not formally assessed", "A.9.2 - No human oversight mechanism for autonomous order decisions"]
+      }
+    },
+    {
+      "product_id": "PROD-003",
+      "name": "QueryMind",
+      "description": "Natural language to SQL analytics platform for non-technical users",
+      "category": "Data Analytics",
+      "ai_components": ["NL-to-SQL LLM", "Schema knowledge graph", "Query sanitization"],
+      "data_types": ["Business data", "Database schemas", "User queries"],
+      "third_party_ai": false,
+      "third_party_vendors": ["Azure OpenAI"],
+      "deployment_status": "Beta",
+      "user_count": 150,
+      "compliance_status": {
+        "overall_score": 55,
+        "last_assessed": "2026-03-05",
+        "implemented_controls": ["A.2.1", "A.3.1", "A.6.3", "A.6.4", "A.9.1", "A.8.2"],
+        "partial_controls": ["A.6.1", "A.6.2", "A.7.1", "A.7.2", "A.8.1"],
+        "gap_controls": ["A.5.2", "A.6.6", "A.7.3", "A.8.4"],
+        "critical_gaps": ["A.7.3 - No data provenance tracking for training data sources", "A.6.6 - No operational monitoring for query anomalies"]
+      }
+    },
+    {
+      "product_id": "PROD-004",
+      "name": "DocuBrain",
+      "description": "Document intelligence platform for regulatory document processing and RAG",
+      "category": "Document AI",
+      "ai_components": ["Azure Document Intelligence", "RAG pipeline", "LightRAG knowledge graph"],
+      "data_types": ["Regulatory documents", "Enterprise documents", "Potentially confidential content"],
+      "third_party_ai": true,
+      "third_party_vendors": ["Azure Document Intelligence", "Azure OpenAI", "Qdrant"],
+      "deployment_status": "Production",
+      "user_count": 80,
+      "compliance_status": {
+        "overall_score": 49,
+        "last_assessed": "2026-02-28",
+        "implemented_controls": ["A.2.1", "A.6.3", "A.9.1", "A.8.2", "A.8.3"],
+        "partial_controls": ["A.6.1", "A.6.2", "A.7.1", "A.8.1", "A.10.2"],
+        "gap_controls": ["A.5.1", "A.5.2", "A.7.3", "A.8.4", "A.10.1"],
+        "critical_gaps": ["A.10.1 - No AI supply chain risk assessment for document processing vendors", "A.5.1 - Impact assessment not performed for confidential document processing"]
+      }
+    },
+    {
+      "product_id": "PROD-005",
+      "name": "LearnBot",
+      "description": "AI-powered live tutoring platform with voice interaction and gamified rewards",
+      "category": "EdTech AI",
+      "ai_components": ["Voice tutoring LLM", "Progress tracking AI", "Adaptive content engine"],
+      "data_types": ["Learning data", "Voice interactions", "Minor user data (students)"],
+      "third_party_ai": true,
+      "third_party_vendors": ["Azure OpenAI", "LiveKit"],
+      "deployment_status": "Development",
+      "user_count": 0,
+      "compliance_status": {
+        "overall_score": 28,
+        "last_assessed": "2026-04-10",
+        "implemented_controls": ["A.2.1", "A.6.3"],
+        "partial_controls": ["A.6.1", "A.9.1"],
+        "gap_controls": ["A.5.1", "A.5.2", "A.6.2", "A.6.4", "A.6.6", "A.7.3", "A.8.1", "A.8.4", "A.9.2", "A.10.1"],
+        "critical_gaps": ["A.6.2 - No data governance for minor (student) voice data", "A.9.2 - No human oversight defined for AI tutoring decisions affecting children", "A.8.4 - Third-party AI not assessed for use with minors"]
+      }
+    },
+    {
+      "product_id": "PROD-006",
+      "name": "ForgeCode",
+      "description": "AI-powered code editor and agent platform for development teams",
+      "category": "Developer Tools",
+      "ai_components": ["LLM code generation", "Multi-agent orchestration", "Knowledge graph indexing"],
+      "data_types": ["Source code", "Proprietary codebase data", "Developer prompts"],
+      "third_party_ai": true,
+      "third_party_vendors": ["Azure OpenAI", "Anthropic Claude", "Google Gemini"],
+      "deployment_status": "Internal",
+      "user_count": 12,
+      "compliance_status": {
+        "overall_score": 52,
+        "last_assessed": "2026-03-20",
+        "implemented_controls": ["A.2.1", "A.3.1", "A.6.3", "A.6.4", "A.9.1"],
+        "partial_controls": ["A.6.1", "A.6.2", "A.8.1", "A.8.2"],
+        "gap_controls": ["A.5.2", "A.7.3", "A.8.4", "A.6.6", "A.10.1"],
+        "critical_gaps": ["A.8.4 - Three separate AI vendors (Azure, Anthropic, Google) with no formal assessment", "A.7.3 - No provenance tracking for code trained on proprietary data"]
+      }
+    }
+  ],
+
+  "portfolio_summary": {
+    "total_products": 6,
+    "in_production": 3,
+    "in_beta": 1,
+    "in_development": 1,
+    "internal_only": 1,
+    "average_compliance_score": 47,
+    "products_below_50_percent": 3,
+    "most_common_gap": "A.8.4 — Third-Party AI Systems (appears in 5 of 6 products)",
+    "second_most_common_gap": "A.7.3 — Data Provenance (appears in 5 of 6 products)",
+    "highest_risk_product": "PROD-005 (LearnBot) — minor user data, score 28%",
+    "most_compliant_product": "PROD-001 (HireBot) — score 61%"
+  },
+
+  "demo_scenarios": [
+    {
+      "scenario_id": "DEMO-001",
+      "title": "Voice ordering in hospital cafeteria",
+      "product": "PROD-002",
+      "feature_description": "VoiceOrder is being extended to serve a hospital cafeteria. The feature captures patient dietary preferences and medical restrictions via voice interaction and routes orders to the kitchen system using a third-party AI model. Patient data may include allergy information and medical dietary codes.",
+      "expected_risk_tier": "Critical",
+      "expected_primary_gaps": ["A.6.2", "A.8.4", "A.5.1", "A.9.2"],
+      "expected_verdict": "FAIL"
+    },
+    {
+      "scenario_id": "DEMO-002",
+      "title": "AI-generated candidate rejection letters",
+      "product": "PROD-001",
+      "feature_description": "HireBot will now automatically generate and send rejection letters to unsuccessful candidates using LLM-generated personalised feedback based on interview scores.",
+      "expected_risk_tier": "High",
+      "expected_primary_gaps": ["A.9.2", "A.8.1", "A.5.2"],
+      "expected_verdict": "APPROVE WITH CONDITIONS"
+    },
+    {
+      "scenario_id": "DEMO-003",
+      "title": "Student performance prediction model",
+      "product": "PROD-005",
+      "feature_description": "LearnBot adds a predictive model that scores student exam readiness and flags at-risk students to teachers. The model is trained on historical student performance data including age, learning pace, and assessment scores.",
+      "expected_risk_tier": "Critical",
+      "expected_primary_gaps": ["A.6.2", "A.7.3", "A.9.2", "A.8.4", "A.5.1"],
+      "expected_verdict": "FAIL"
+    }
+  ]
+}
