@@ -1,0 +1,7 @@
+{
+  "id": "aims_policies_md__section_5_transparency_and_communication__5",
+  "clause": "A.8.1",
+  "title": "Section 5 — Transparency and Communication",
+  "content": "## Section 5 — Transparency and Communication\n\n| Policy ID | Policy Name | Linked Controls | Owner | Status | Review Frequency |\n|---|---|---|---|---|---|\n| AIMS-POL-018 | AI Transparency Policy | A.8.1, A.8.2 | Product Owner | Partial | Annual |\n| AIMS-POL-019 | AI System Communication Policy | A.2.2, A.8.3 | Product Owner | Partial | Annual |\n| AIMS-POL-020 | AI Disclosure to End Users Policy | A.8.1, A.9.3 | Legal Counsel | Partial | Annual |\n\n---",
+  "source_document": "aims_policies.md"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "aims_policies_md__section_1_ai_governance_leadership__1",
+  "clause": "A.2.1",
+  "title": "Section 1 — AI Governance & Leadership",
+  "content": "## Section 1 — AI Governance & Leadership\n\n| Policy ID | Policy Name | Linked Controls | Owner | Status | Review Frequency |\n|---|---|---|---|---|---|\n| AIMS-POL-001 | AI Governance Policy | A.2.1, A.3.1 | Chief AI Officer | Implemented | Annual |\n| AIMS-POL-002 | AI Ethics and Responsible Use Policy | A.2.1, A.9.1, A.8.1 | Chief AI Officer | Implemented | Annual |\n| AIMS-POL-003 | AI Roles and Responsibilities Policy | A.3.1, A.3.2 | CTO | Implemented | Annual |\n| AIMS-POL-004 | AI Objectives and KPIs Policy | A.3.2 | Chief AI Officer | Partial | Bi-annual |\n\n---",
+  "source_document": "aims_policies.md"
+}

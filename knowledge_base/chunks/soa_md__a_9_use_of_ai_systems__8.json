@@ -1,0 +1,7 @@
+{
+  "id": "soa_md__a_9_use_of_ai_systems__8",
+  "clause": "A.9.1",
+  "title": "A.9 — Use of AI Systems",
+  "content": "### A.9 — Use of AI Systems\n\n| Control ID | Control Name | Applicable | Status | Responsible Role | Justification |\n|---|---|---|---|---|---|\n| A.9.1 | Intended Use | Yes | Implemented | Product Owner | Intended use documented and technically enforced per product |\n| A.9.2 | Human Oversight of AI Systems | Yes | Partial | Engineering Lead | Human review workflows exist for JHire scoring; not implemented for autonomous voice ordering decisions |\n| A.9.3 | Responsibilities of the User | Yes | Partial | Legal Counsel | Terms of service updated; AIMS-specific user obligations not yet explicitly stated |\n\n---",
+  "source_document": "soa.md"
+}

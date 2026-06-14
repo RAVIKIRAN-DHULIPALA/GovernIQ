@@ -1,0 +1,7 @@
+{
+  "id": "soa_md__a_5_assessing_impacts_of_ai_systems__4",
+  "clause": "A.5.1",
+  "title": "A.5 — Assessing Impacts of AI Systems",
+  "content": "### A.5 — Assessing Impacts of AI Systems\n\n| Control ID | Control Name | Applicable | Status | Responsible Role | Justification |\n|---|---|---|---|---|---|\n| A.5.1 | AI System Impact Assessment Process | Yes | Partial | Risk Officer | Process documented in AIMS-POL-007; applied retroactively to existing products, not yet triggered for new features automatically |\n| A.5.2 | Documentation of AI System Impacts | Yes | Not Started | Risk Officer | No systematic documentation of impact assessments per product — critical gap |\n\n---",
+  "source_document": "soa.md"
+}

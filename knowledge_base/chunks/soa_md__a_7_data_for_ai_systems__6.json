@@ -1,0 +1,7 @@
+{
+  "id": "soa_md__a_7_data_for_ai_systems__6",
+  "clause": "A.7.1",
+  "title": "A.7 — Data for AI Systems",
+  "content": "### A.7 — Data for AI Systems\n\n| Control ID | Control Name | Applicable | Status | Responsible Role | Justification |\n|---|---|---|---|---|---|\n| A.7.1 | Data Management | Yes | Partial | Data Owner | Data lineage tracking in place for structured data; voice and document data pipelines not fully covered |\n| A.7.2 | Data Quality | Yes | Partial | Data Owner | Quality checks implemented for SQL-based products; NLP/voice data quality metrics undefined |\n| A.7.3 | Data Provenance | Yes | Not Started | Data Owner | No systematic provenance tracking across third-party training data sources — gap |\n\n---",
+  "source_document": "soa.md"
+}

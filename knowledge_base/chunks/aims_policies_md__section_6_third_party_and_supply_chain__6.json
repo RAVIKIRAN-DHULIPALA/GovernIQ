@@ -1,0 +1,7 @@
+{
+  "id": "aims_policies_md__section_6_third_party_and_supply_chain__6",
+  "clause": "A.8.4",
+  "title": "Section 6 — Third-Party and Supply Chain",
+  "content": "## Section 6 — Third-Party and Supply Chain\n\n| Policy ID | Policy Name | Linked Controls | Owner | Status | Review Frequency |\n|---|---|---|---|---|---|\n| AIMS-POL-021 | Third-Party AI Vendor Assessment Policy | A.8.4, A.10.1 | Procurement Lead | Not Started | Annual |\n| AIMS-POL-022 | AI Supply Chain Risk Policy | A.10.1 | Procurement Lead | Not Started | Annual |\n| AIMS-POL-023 | Customer AI Use Policy | A.10.2, A.10.3 | Legal Counsel | Partial | Annual |\n\n---",
+  "source_document": "aims_policies.md"
+}

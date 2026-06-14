@@ -1,0 +1,7 @@
+{
+  "id": "soa_md__a_8_information_for_interested_parties_about_ai_systems__7",
+  "clause": "A.8.1",
+  "title": "A.8 — Information for Interested Parties About AI Systems",
+  "content": "### A.8 — Information for Interested Parties About AI Systems\n\n| Control ID | Control Name | Applicable | Status | Responsible Role | Justification |\n|---|---|---|---|---|---|\n| A.8.1 | Transparency of AI Systems | Yes | Partial | Product Owner | AI disclosure present in JHire; missing in RestroZap and voice ordering products |\n| A.8.2 | Communication About Intended Use | Yes | Implemented | Product Owner | Product documentation specifies intended use cases and limitations |\n| A.8.3 | Instructions for Use of AI Systems | Yes | Partial | Product Owner | User guides exist for web products; voice AI products lack formal usage instructions |\n| A.8.4 | Third-Party AI Systems | Yes | Not Started | Procurement Lead | No formal vendor assessment process for third-party AI models and APIs — critical gap |\n\n---",
+  "source_document": "soa.md"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "soa_md__compliance_summary_axiom_demo_synthetic__10",
+  "clause": "general",
+  "title": "Compliance Summary (AXIOM-DEMO — Synthetic)",
+  "content": "## Compliance Summary (AXIOM-DEMO — Synthetic)\n\n| Status | Count | Percentage |\n|---|---|---|\n| Implemented | 8 | 32% |\n| Partial | 13 | 52% |\n| Not Started | 5 | 20% |\n| **Overall Readiness** | | **~44%** |",
+  "source_document": "soa.md"
+}

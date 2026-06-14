@@ -1,0 +1,7 @@
+{
+  "id": "aims_policies_md__policy_status_summary_axiom_demo_synthetic__9",
+  "clause": "general",
+  "title": "Policy Status Summary (AXIOM-DEMO — Synthetic)",
+  "content": "## Policy Status Summary (AXIOM-DEMO — Synthetic)\n\n| Status | Count | Percentage |\n|---|---|---|\n| Implemented | 5 | 19% |\n| Partial | 14 | 52% |\n| Not Started | 8 | 30% |\n\n---\n\n*This document is synthetic data generated for hackathon demonstration. All policy details, ownership assignments, and implementation statuses are fictitious.*",
+  "source_document": "aims_policies.md"
+}

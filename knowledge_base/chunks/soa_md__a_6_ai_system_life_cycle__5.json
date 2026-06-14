@@ -1,0 +1,7 @@
+{
+  "id": "soa_md__a_6_ai_system_life_cycle__5",
+  "clause": "A.6.1",
+  "title": "A.6 — AI System Life Cycle",
+  "content": "### A.6 — AI System Life Cycle\n\n| Control ID | Control Name | Applicable | Status | Responsible Role | Justification |\n|---|---|---|---|---|---|\n| A.6.1 | AI System Risk Assessment | Yes | Partial | Engineering Lead | Risk assessment performed at project start; not reassessed when features added mid-cycle |\n| A.6.2 | Data Governance for AI | Yes | Partial | Data Owner | Data classification policy exists; enforcement inconsistent across voice AI products |\n| A.6.3 | AI System Development | Yes | Implemented | Engineering Lead | SDLC includes AI-specific checkpoints per AIMS-POL-009 |\n| A.6.4 | AI System Testing | Yes | Partial | QA Lead | Functional testing complete; bias and fairness testing not yet formalised |\n| A.6.5 | AI System Deployment | Yes | Partial | DevOps Lead | Deployment runbooks exist; governance sign-off step not yet mandatory |\n| A.6.6 | AI System Operation and Monitoring | Yes | Not Started | DevOps Lead | No formal operational monitoring framework for AI-specific metrics — gap |\n| A.6.7 | AI System Decommissioning | Yes | Not Started | Engineering Lead | No decommissioning procedure defined — low priority, flagged for Phase 2 |\n\n---",
+  "source_document": "soa.md"
+}

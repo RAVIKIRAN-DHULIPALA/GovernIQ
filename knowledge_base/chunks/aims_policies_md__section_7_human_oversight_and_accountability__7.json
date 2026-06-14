@@ -1,0 +1,7 @@
+{
+  "id": "aims_policies_md__section_7_human_oversight_and_accountability__7",
+  "clause": "A.9.2",
+  "title": "Section 7 — Human Oversight and Accountability",
+  "content": "## Section 7 — Human Oversight and Accountability\n\n| Policy ID | Policy Name | Linked Controls | Owner | Status | Review Frequency |\n|---|---|---|---|---|---|\n| AIMS-POL-024 | Human Oversight of AI Systems Policy | A.9.2 | Engineering Lead | Partial | Bi-annual |\n| AIMS-POL-025 | AI Incident Response Policy | A.6.6 | DevOps Lead | Not Started | Annual |\n| AIMS-POL-026 | AI Competence and Training Policy | A.4.2 | HR Director | Implemented | Annual |\n\n---",
+  "source_document": "aims_policies.md"
+}

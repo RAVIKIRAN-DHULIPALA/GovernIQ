@@ -1,0 +1,7 @@
+{
+  "id": "aims_policies_md__section_2_risk_management__2",
+  "clause": "A.6.1",
+  "title": "Section 2 — Risk Management",
+  "content": "## Section 2 — Risk Management\n\n| Policy ID | Policy Name | Linked Controls | Owner | Status | Review Frequency |\n|---|---|---|---|---|---|\n| AIMS-POL-005 | AI Risk Management Policy | A.6.1, A.5.1 | Risk Officer | Partial | Bi-annual |\n| AIMS-POL-006 | AI Risk Assessment Procedure | A.6.1 | Risk Officer | Partial | Per project |\n| AIMS-POL-007 | AI System Impact Assessment Policy | A.5.1, A.5.2 | Risk Officer | Partial | Per feature release |\n| AIMS-POL-008 | Nonconformity and Corrective Action Policy | A.6.1 | Quality Manager | Not Started | Annual |\n\n---",
+  "source_document": "aims_policies.md"
+}

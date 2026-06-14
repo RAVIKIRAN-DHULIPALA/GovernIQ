@@ -1,0 +1,7 @@
+{
+  "id": "aims_policies_md__section_4_data_governance__4",
+  "clause": "A.6.2",
+  "title": "Section 4 — Data Governance",
+  "content": "## Section 4 — Data Governance\n\n| Policy ID | Policy Name | Linked Controls | Owner | Status | Review Frequency |\n|---|---|---|---|---|---|\n| AIMS-POL-014 | AI Data Governance Policy | A.6.2, A.7.1 | Data Owner | Partial | Annual |\n| AIMS-POL-015 | Data Quality Policy for AI | A.7.2 | Data Owner | Partial | Bi-annual |\n| AIMS-POL-016 | Data Provenance and Lineage Policy | A.7.3 | Data Owner | Not Started | Annual |\n| AIMS-POL-017 | Data Retention and Disposal Policy | A.6.2, A.7.1 | Data Owner | Partial | Annual |\n\n---",
+  "source_document": "aims_policies.md"
+}

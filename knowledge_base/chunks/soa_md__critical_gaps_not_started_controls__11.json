@@ -1,0 +1,7 @@
+{
+  "id": "soa_md__critical_gaps_not_started_controls__11",
+  "clause": "A.5.2",
+  "title": "Critical Gaps (Not Started Controls)",
+  "content": "### Critical Gaps (Not Started Controls)\n1. **A.5.2** — Documentation of AI System Impacts\n2. **A.6.6** — AI System Operation and Monitoring\n3. **A.6.7** — AI System Decommissioning\n4. **A.7.3** — Data Provenance\n5. **A.8.4** — Third-Party AI Systems\n\n---\n\n*This document is synthetic data generated for hackathon demonstration. All organisation names, statuses, and compliance figures are fictitious.*",
+  "source_document": "soa.md"
+}

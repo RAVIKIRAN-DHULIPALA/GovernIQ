@@ -1,0 +1,7 @@
+{
+  "id": "aims_policies_md__section_3_ai_system_life_cycle__3",
+  "clause": "A.6.3",
+  "title": "Section 3 — AI System Life Cycle",
+  "content": "## Section 3 — AI System Life Cycle\n\n| Policy ID | Policy Name | Linked Controls | Owner | Status | Review Frequency |\n|---|---|---|---|---|---|\n| AIMS-POL-009 | AI System Development Policy | A.6.3, A.6.4 | Engineering Lead | Implemented | Annual |\n| AIMS-POL-010 | AI System Testing and Validation Policy | A.6.4 | QA Lead | Partial | Per release |\n| AIMS-POL-011 | AI System Deployment Policy | A.6.5 | DevOps Lead | Partial | Per release |\n| AIMS-POL-012 | AI System Monitoring and Operations Policy | A.6.6 | DevOps Lead | Not Started | Quarterly |\n| AIMS-POL-013 | AI System Decommissioning Policy | A.6.7 | Engineering Lead | Not Started | As needed |\n\n---",
+  "source_document": "aims_policies.md"
+}
