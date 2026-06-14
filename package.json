@@ -1,0 +1,52 @@
+{
+  "name": "governiq",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GovernIQ — Continuous ISO 42001 Compliance Intelligence on Microsoft Foundry",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "kb:ingest": "tsx scripts/ingest-pdf.ts",
+    "kb:chunk": "tsx scripts/chunk-documents.ts",
+    "azure:index": "tsx scripts/setup-search-index.ts",
+    "azure:upload": "tsx scripts/upload-documents.ts",
+    "azure:smoke": "tsx scripts/smoke-test.ts",
+    "foundry:agents": "tsx scripts/setup-foundry-agents.ts",
+    "provision": "bash scripts/provision-all.sh",
+    "generate:openui": "node -e \"const{openuiChatLibrary,openuiChatPromptOptions}=require('@openuidev/react-ui');const{writeFileSync}=require('fs');const s=openuiChatLibrary.toSpec();writeFileSync('src/generated/openui-chat-spec.json',JSON.stringify({...s,...openuiChatPromptOptions},null,2));console.log('openui spec regenerated');\""
+  },
+  "dependencies": {
+    "@azure/ai-projects": "^2.2.0",
+    "@azure/identity": "^4.13.0",
+    "@azure/search-documents": "^12.1.0",
+    "@azure/storage-blob": "^12.24.0",
+    "@openuidev/lang-core": "^0.2.5",
+    "@openuidev/react-lang": "^0.2.6",
+    "@openuidev/react-ui": "^0.11.8",
+    "next": "14.2.21",
+    "next-auth": "^4.24.10",
+    "openai": "^4.77.0",
+    "pdf-parse": "^1.1.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.4.8",
+    "@testing-library/react": "^16.0.0",
+    "@types/node": "^20.14.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "@vitest/coverage-v8": "^2.1.8",
+    "jsdom": "^25.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.4",
+    "vitest": "^2.1.8"
+  }
+}
