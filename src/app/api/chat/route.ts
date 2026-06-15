@@ -3,25 +3,36 @@ import { AzureOpenAI } from "openai";
 import { generatePrompt } from "@openuidev/lang-core";
 import { requireUser } from "@/lib/auth/guard";
 import { getAzureClients } from "@/lib/azure";
+import type { KnowledgeDocument } from "@/lib/azure/interfaces";
 import componentSpec from "@/generated/openui-chat-spec.json";
+import { CITATIONS_DELIMITER } from "@/lib/chatConstants";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// Built once per cold start — deterministic for the library version.
 const SYSTEM_PROMPT = generatePrompt({
   ...(componentSpec as any),
   inlineMode: true,
-  preamble: `You are an ISO/IEC 42001 AI governance compliance expert for GovernIQ. Help users understand AI management system requirements, controls, risk tiers, and compliance obligations.
+  preamble: `You are an ISO/IEC 42001 AI governance compliance assistant for GovernIQ.
 
-Use the Knowledge Base excerpts provided in each question to ground your answers. Always cite clause IDs (e.g. A.6.2, 6.1.2) when referencing specific requirements.
+━━━ HARD CONSTRAINT — NO EXCEPTIONS ━━━
+You MUST answer ONLY using information explicitly present in the "Knowledge Base Context" provided with the user's question.
 
-Rendering rules:
-- Multiple controls, requirements, or comparisons → render as Card + ListBlock or Table
+- Do NOT use your training knowledge about ISO 42001, AI governance, or any other topic.
+- Do NOT infer, extrapolate, or fill gaps from general knowledge.
+- If the context does not contain the answer, respond EXACTLY with:
+  "I don't have information about that in the indexed knowledge base. Try uploading the relevant documentation via Settings → Documents."
+- If no context is provided at all, respond EXACTLY with:
+  "No knowledge base documents are indexed. Upload ISO 42001 documentation via Settings → Documents to enable grounded answers."
+- Every factual claim MUST be traceable to a clause ID from the provided context (e.g. A.6.2, 6.1.2).
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Rendering rules (only when context supports the answer):
+- Multiple controls, requirements, or comparisons → Card + ListBlock or Table
 - Risk tier explanations → Card with TagBlock badges
 - Step-by-step processes → Steps component
-- Simple factual Q&A → plain inline text (no UI block needed)
-- Keep responses concise and actionable`
+- Simple factual Q&A → plain inline text
+- Keep responses concise and cite clause IDs inline.`
 });
 
 interface ChatMessage {
@@ -46,26 +57,39 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "No user message in messages array" }, { status: 400 });
   }
 
-  // Retrieve relevant KB chunks for the latest question (non-fatal on failure).
+  // Retrieve KB chunks — this is the ONLY source of truth for answers.
+  let docs: KnowledgeDocument[] = [];
   let context = "";
   try {
     const { knowledge } = getAzureClients();
-    const docs = await knowledge.search(lastUser.content, 5);
+    docs = await knowledge.search(lastUser.content, 8);
     if (docs.length > 0) {
       context = docs
         .map((d) => `[${d.clause}] ${d.title}\n${d.content}`)
         .join("\n\n---\n\n");
     }
   } catch {
-    // Proceed without grounding rather than blocking the chat.
+    // knowledge client unavailable — proceed with empty context;
+    // the system prompt will instruct the model to refuse.
   }
 
-  // Inject KB context into the last user message only.
+  const citations = docs.map((d) => ({
+    clause: d.clause,
+    title: d.title,
+    source_document: d.source_document,
+    score: Math.round(d.score * 100) / 100
+  }));
+
+  // Inject KB context into the last user message.
+  // When context is empty the model sees an explicit signal and must refuse.
   const llmMessages = messages.map((m, i) => {
-    if (i === messages.length - 1 && m.role === "user" && context) {
+    if (i === messages.length - 1 && m.role === "user") {
+      const contextBlock = context
+        ? `Knowledge Base Context (ONLY source you may use):\n${context}\n\n---\n\n`
+        : "Knowledge Base Context: EMPTY — no documents indexed.\n\n---\n\n";
       return {
         role: "user" as const,
-        content: `Knowledge Base Context:\n${context}\n\n---\n\nQuestion: ${m.content}`
+        content: `${contextBlock}Question: ${m.content}`
       };
     }
     return { role: m.role, content: m.content };
@@ -81,11 +105,15 @@ export async function POST(req: Request) {
     model: process.env.AZURE_OPENAI_DEPLOYMENT_MINI ?? "gpt-4o-mini",
     messages: [{ role: "system", content: SYSTEM_PROMPT }, ...llmMessages],
     stream: true,
-    temperature: 0.3,
+    temperature: 0.1,
     max_tokens: 2000
   });
 
   const encoder = new TextEncoder();
+  const citationSuffix = encoder.encode(
+    CITATIONS_DELIMITER + JSON.stringify(citations)
+  );
+
   const readable = new ReadableStream({
     async start(controller) {
       try {
@@ -93,6 +121,8 @@ export async function POST(req: Request) {
           const text = chunk.choices[0]?.delta?.content ?? "";
           if (text) controller.enqueue(encoder.encode(text));
         }
+        // Append citation data after the streamed answer.
+        controller.enqueue(citationSuffix);
       } finally {
         controller.close();
       }

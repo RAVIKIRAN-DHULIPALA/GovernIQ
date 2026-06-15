@@ -1,0 +1,123 @@
+name: CI/CD → Azure App Service
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # required for OIDC → Azure login
+  contents: read
+
+env:
+  NODE_VERSION: '20'
+
+# ─────────────────────────────────────────────────────────────────────────────
+# REQUIRED GitHub Secrets (Settings → Secrets and variables → Actions):
+#
+#   AZURE_CLIENT_ID        — Service Principal App (Client) ID
+#   AZURE_TENANT_ID        — Azure AD Tenant ID
+#   AZURE_SUBSCRIPTION_ID  — Azure Subscription ID
+#   NEXTAUTH_SECRET        — Random 32-byte secret (openssl rand -base64 32)
+#   NEXTAUTH_URL           — Production URL, e.g. https://governiq.azurewebsites.net
+#   AZURE_AD_CLIENT_ID     — Azure AD OAuth app client ID (for sign-in)
+#   AZURE_AD_CLIENT_SECRET — Azure AD OAuth app client secret
+#
+# REQUIRED GitHub Variables (Settings → Secrets and variables → Actions → Variables):
+#
+#   AZURE_APP_NAME         — Azure App Service name (e.g. governiq-app)
+#
+# All other env vars (AZURE_OPENAI_*, AZURE_STORAGE_*, etc.) should be set
+# directly in Azure App Service → Configuration → Application settings.
+# ─────────────────────────────────────────────────────────────────────────────
+
+jobs:
+  # ── Job 1: Build & Test ────────────────────────────────────────────────────
+  build:
+    name: Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+        env:
+          CI: true
+
+      - name: Build Next.js (standalone output)
+        run: npm run build
+        env:
+          # next-auth reads these at build time
+          NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+          NEXTAUTH_URL: ${{ secrets.NEXTAUTH_URL }}
+          AZURE_AD_CLIENT_ID: ${{ secrets.AZURE_AD_CLIENT_ID }}
+          AZURE_AD_CLIENT_SECRET: ${{ secrets.AZURE_AD_CLIENT_SECRET }}
+          AZURE_AD_TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
+          NODE_ENV: production
+
+      - name: Assemble standalone bundle
+        run: |
+          # standalone/server.js needs static files alongside it
+          cp -r public .next/standalone/public
+          cp -r .next/static .next/standalone/.next/static
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nextjs-standalone
+          path: .next/standalone
+          retention-days: 1
+
+  # ── Job 2: Deploy (main branch only) ──────────────────────────────────────
+  deploy:
+    name: Deploy → Azure App Service
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.webapp-url }}
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nextjs-standalone
+          path: ./standalone
+
+      - name: Create deployment zip
+        run: |
+          cd standalone
+          zip -r ../deploy.zip . -x "*.map"
+          cd ..
+          echo "Zip size: $(du -sh deploy.zip | cut -f1)"
+
+      - name: Login to Azure (OIDC — no stored credentials)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to Azure App Service
+        id: deploy
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_APP_NAME }}
+          package: ./deploy.zip
+          startup-command: 'node server.js'

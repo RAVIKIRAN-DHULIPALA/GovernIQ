@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 875" width="1200" height="875">
+<defs>
+  <marker id="a"  viewBox="0 0 10 7" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0,0 10,3.5 0,7" fill="#555"/></marker>
+  <marker id="ag" viewBox="0 0 10 7" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0,0 10,3.5 0,7" fill="#2E7D32"/></marker>
+  <marker id="am" viewBox="0 0 10 7" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0,0 10,3.5 0,7" fill="#E65100"/></marker>
+  <marker id="ax" viewBox="0 0 10 7" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0,0 10,3.5 0,7" fill="#9E9E9E"/></marker>
+</defs>
+
+<!-- Background -->
+<rect width="1200" height="875" fill="#F7F8FA"/>
+
+<!-- ═══════════════════════════════════════════════════════════════ TITLE -->
+<text x="517" y="21" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#1A1A1A">GovernIQ  —  Core System Architecture</text>
+<text x="517" y="37" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" fill="#888">Microsoft Foundry Agent Service  ·  Azure AI Search  ·  Azure Blob Storage  ·  In-process scoring engine</text>
+
+<!-- ═════════════════════════════════════════════════════ ASSESSMENT INPUT -->
+<rect x="380" y="46" width="274" height="52" rx="7" fill="#1565C0" stroke="#0D47A1" stroke-width="1.5"/>
+<text x="517" y="67" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#FFF">ASSESSMENT REQUEST</text>
+<text x="517" y="85" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#BBDEFB">product_id  ·  feature_description  ·  code_snippet?</text>
+
+<!-- Input → Foundry main arrow -->
+<line x1="517" y1="98" x2="517" y2="116" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+
+<!-- ═══════════════════════════════════ FOUNDRY AGENT SERVICE (container) -->
+<rect x="168" y="121" width="690" height="580" rx="10" fill="#EEF5FC" stroke="#0078D4" stroke-width="2.5" stroke-dasharray="7,3"/>
+
+<!-- header fill -->
+<rect x="168" y="121" width="690" height="40" rx="10" fill="#0078D4"/>
+<rect x="168" y="143" width="690" height="18" fill="#0078D4"/>
+
+<text x="513" y="139" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#FFF">MICROSOFT FOUNDRY AGENT SERVICE</text>
+<text x="513" y="154" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#BFD9F5">AIProjectClient SDK  ·  Responses API  ·  agent_reference invocation  ·  Azure AI Services</text>
+
+<!-- ────────────────────────────────────────────────────────── AGENT 1 -->
+<rect x="188" y="166" width="650" height="102" rx="5" fill="#FFF" stroke="#0078D4" stroke-width="1.5"/>
+<!-- model badge -->
+<rect x="628" y="171" width="196" height="19" rx="9.5" fill="#FFF8E1" stroke="#FBC02D" stroke-width="1"/>
+<text x="726" y="184" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#7B4F00">gpt-4.1  ·  azure_ai_search ✓</text>
+
+<text x="205" y="187" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#0D47A1">AGENT 1</text>
+<text x="282" y="187" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" fill="#222"> ·  Risk Classifier  (Planner)</text>
+<text x="205" y="204" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">in     feature description (+ code analysis if code_snippet present) + product context</text>
+<text x="205" y="220" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">tool   azure_ai_search → ISO 42001 index  (query executes inside the Foundry run)</text>
+<text x="205" y="236" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">out    risk_tier  ·  applicable_controls  ·  citations  ·  rationale</text>
+<text x="205" y="254" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#B71C1C">⚠  control IDs validated vs catalogue  ·  risk-tier floor rules enforced</text>
+
+<!-- A1 → A2 -->
+<line x1="517" y1="268" x2="517" y2="287" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="527" y="281" font-family="Segoe UI,Arial,sans-serif" font-size="9" fill="#666">risk_tier + applicable_controls</text>
+
+<!-- ────────────────────────────────────────────────────────── AGENT 2 -->
+<rect x="188" y="292" width="650" height="102" rx="5" fill="#FFF" stroke="#0078D4" stroke-width="1.5"/>
+<rect x="680" y="297" width="144" height="19" rx="9.5" fill="#FFF8E1" stroke="#FBC02D" stroke-width="1"/>
+<text x="752" y="310" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#7B4F00">gpt-4o-mini</text>
+
+<text x="205" y="312" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#0D47A1">AGENT 2</text>
+<text x="282" y="312" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" fill="#222"> ·  Gap Analyzer  (Executor)</text>
+<text x="205" y="329" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">in     risk_tier + applicable_controls + AIMS register</text>
+<text x="205" y="345" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">logic  deterministic gap detection (scoring.ts × control ontology)  —  LLM narrates only</text>
+<text x="205" y="361" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">out    gaps [ { control_id, severity } ]  ·  audit narrative</text>
+<text x="205" y="379" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#666">∅  no Azure tool  —  references in-process control ontology &amp; scoring.ts</text>
+
+<!-- A2 → A3 -->
+<line x1="517" y1="394" x2="517" y2="413" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="527" y="407" font-family="Segoe UI,Arial,sans-serif" font-size="9" fill="#666">gap list</text>
+
+<!-- ────────────────────────────────────────────────────────── AGENT 3 -->
+<rect x="188" y="418" width="650" height="102" rx="5" fill="#FFF" stroke="#0078D4" stroke-width="1.5"/>
+<rect x="628" y="423" width="196" height="19" rx="9.5" fill="#FFF8E1" stroke="#FBC02D" stroke-width="1"/>
+<text x="726" y="436" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#7B4F00">gpt-4.1  ·  azure_ai_search ✓</text>
+
+<text x="205" y="438" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#0D47A1">AGENT 3</text>
+<text x="282" y="438" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" fill="#222"> ·  Evidence Drafter  (Executor)</text>
+<text x="205" y="455" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">in     gaps + feature description + product context</text>
+<text x="205" y="471" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">tool   azure_ai_search → clause text per gap  (runs inside Foundry)</text>
+<text x="205" y="487" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">out    evidence artifacts (pre-filled markdown, one per open gap)</text>
+<text x="205" y="505" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#666">↳  clause excerpts grounded in the ISO 42001 knowledge base</text>
+
+<!-- A3 → A4 -->
+<line x1="517" y1="520" x2="517" y2="539" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="527" y="533" font-family="Segoe UI,Arial,sans-serif" font-size="9" fill="#666">artifacts</text>
+
+<!-- ────────────────────────────────────────────────────────── AGENT 4 -->
+<rect x="188" y="544" width="650" height="120" rx="5" fill="#FFF" stroke="#7B1FA2" stroke-width="1.5"/>
+<rect x="612" y="549" width="212" height="19" rx="9.5" fill="#EDE7F6" stroke="#7B1FA2" stroke-width="1"/>
+<text x="718" y="562" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#4A148C">o4-mini  ·  reasoning model</text>
+
+<text x="205" y="564" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#4A148C">AGENT 4</text>
+<text x="282" y="564" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" fill="#222"> ·  Readiness Scorer  (Critic / Verifier)</text>
+<text x="205" y="581" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">in     full chain output  (tier  ·  gaps  ·  evidence  ·  narrative)</text>
+<text x="205" y="597" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">score  deterministic  —  gap severity × weights  (scoring.ts)</text>
+<text x="205" y="613" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">reason o4-mini step-by-step critique of chain coherence  →  reasoning_summary</text>
+<text x="205" y="629" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#444">out    readiness_score (0–100)  ·  verdict  ·  remediation_plan</text>
+<text x="205" y="648" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#B71C1C">⚠  PASS ≥ 80  ·  CONDITIONAL ≥ 55  ·  auto-fail rules enforced</text>
+
+<!-- ═══════════════════════════════════════════════ FOUNDRY → BLOB arrow -->
+<line x1="517" y1="701" x2="517" y2="740" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+<text x="527" y="724" font-family="Segoe UI,Arial,sans-serif" font-size="9" fill="#666">LedgerRecord (immutable JSON)</text>
+
+<!-- ══════════════════════════════════════════════ AZURE BLOB STORAGE -->
+<rect x="380" y="745" width="274" height="62" rx="7" fill="#E3F2FD" stroke="#0078D4" stroke-width="2"/>
+<text x="517" y="769" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#0D47A1">Azure Blob Storage</text>
+<text x="517" y="787" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#1565C0">compliance-ledger/  ·  GOV-YYYY-MMDD-XXXXX.json  ·  append-only</text>
+
+<!-- ══════════════════════════════════ CODE PRE-PROCESSOR (right, top) -->
+<rect x="878" y="46" width="310" height="105" rx="7" fill="#FFF8E1" stroke="#FBC02D" stroke-width="1.5" stroke-dasharray="6,3"/>
+<text x="1033" y="68" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#7B4F00">Code Pre-processor  (optional)</text>
+<text x="1033" y="86" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#7B4F00">if code_snippet present: gpt-4o-mini</text>
+<text x="1033" y="102" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#7B4F00">extracts data types, model usage,</text>
+<text x="1033" y="118" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#7B4F00">autonomy patterns → enrichedDescription</text>
+<text x="1033" y="136" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9" fill="#AAA">Runs in app code, not a Foundry agent</text>
+
+<!-- Input → Preprocessor (dashed horizontal) -->
+<line x1="654" y1="64" x2="878" y2="64" stroke="#FBC02D" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#am)"/>
+<text x="766" y="58" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9" fill="#E65100">code_snippet branch</text>
+
+<!-- Preprocessor → Agent 1 top-right area -->
+<path d="M 878 151 Q 860 166 838 172" stroke="#FBC02D" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#am)"/>
+<text x="848" y="158" text-anchor="end" font-family="Segoe UI,Arial,sans-serif" font-size="8.5" fill="#E65100">enriched</text>
+
+<!-- ══════════════════════════════════════════ AZURE AI SEARCH (right) -->
+<rect x="878" y="200" width="310" height="135" rx="7" fill="#E8F5E9" stroke="#1B5E20" stroke-width="2"/>
+<!-- header -->
+<rect x="878" y="200" width="310" height="34" rx="7" fill="#2E7D32"/>
+<rect x="878" y="220" width="310" height="14" fill="#2E7D32"/>
+<text x="1033" y="221" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#FFF">Azure AI Search</text>
+<text x="1033" y="247" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#1B5E20">ISO 42001 knowledge base</text>
+<text x="1033" y="263" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#1B5E20">~300 clause-level document chunks</text>
+<text x="1033" y="279" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10" fill="#1B5E20">fields:  clause_id  ·  title  ·  content</text>
+<text x="1033" y="295" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#2E7D32">Bound to Agents 1 &amp; 3 as azure_ai_search tool</text>
+<text x="1033" y="311" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#555">Index: &lt;your-search-index&gt;</text>
+<text x="1033" y="326" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9" fill="#777">(also used server-side by /api/chat)</text>
+
+<!-- Agent 1 right edge → AI Search left (short diagonal) -->
+<!-- Agent 1: x=838, center y=166+51=217  AI Search left=878, entry at y=240 -->
+<line x1="838" y1="217" x2="878" y2="240" stroke="#2E7D32" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ag)"/>
+<text x="856" y="222" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="8.5" fill="#2E7D32">tool call</text>
+
+<!-- Agent 3 right edge → AI Search left (via bend through x=867) -->
+<!-- Agent 3: x=838, center y=418+51=469  AI Search: entry at y=295 -->
+<polyline points="838,469 867,469 867,295 878,295" stroke="#2E7D32" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#ag)"/>
+<text x="851" y="464" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="8.5" fill="#2E7D32">tool call</text>
+
+<!-- ═══════════════════════════════════════ CONTROL ONTOLOGY (left) -->
+<rect x="10" y="304" width="145" height="93" rx="7" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="1.5"/>
+<rect x="10" y="304" width="145" height="28" rx="7" fill="#757575"/>
+<rect x="10" y="318" width="145" height="14" fill="#757575"/>
+<text x="82" y="322" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#FFF">Control Ontology</text>
+<text x="82" y="345" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#424242">in-process JSON  (not Azure)</text>
+<text x="82" y="360" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#424242">risk tiers  ·  control weights</text>
+<text x="82" y="375" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#424242">AIMS register</text>
+<text x="82" y="390" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="8.5" fill="#AAA">src/lib/ontology.ts</text>
+
+<!-- Ontology → Agent 2 left (Agent 2 left=188, center y=292+51=343) -->
+<line x1="155" y1="346" x2="188" y2="343" stroke="#9E9E9E" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ax)"/>
+<text x="170" y="339" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="8" fill="#9E9E9E">ref</text>
+
+<!-- ════════════════════════════════════════════ SCORING ENGINE (left) -->
+<rect x="10" y="535" width="145" height="93" rx="7" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="1.5"/>
+<rect x="10" y="535" width="145" height="28" rx="7" fill="#757575"/>
+<rect x="10" y="549" width="145" height="14" fill="#757575"/>
+<text x="82" y="553" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#FFF">Scoring Engine</text>
+<text x="82" y="576" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#424242">in-process  ·  pure functions</text>
+<text x="82" y="591" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#424242">PASS ≥ 80  ·  COND ≥ 55</text>
+<text x="82" y="606" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#424242">auto-fail rules</text>
+<text x="82" y="621" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="8.5" fill="#AAA">src/lib/scoring.ts</text>
+
+<!-- Scoring Engine → Agent 4 left (Agent 4 left=188, center y=544+60=604) -->
+<line x1="155" y1="588" x2="188" y2="601" stroke="#9E9E9E" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ax)"/>
+<text x="170" y="587" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="8" fill="#9E9E9E">computes</text>
+
+<!-- ════════════════════════════════════════════════════════ LEGEND -->
+<rect x="878" y="392" width="310" height="162" rx="7" fill="#FFF" stroke="#CCC" stroke-width="1"/>
+<text x="1033" y="413" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" fill="#333">Legend</text>
+
+<rect x="893" y="422" width="13" height="13" rx="2" fill="#0078D4"/>
+<text x="913" y="433" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#333">Azure managed service (Foundry / OpenAI)</text>
+
+<rect x="893" y="443" width="13" height="13" rx="2" fill="#2E7D32"/>
+<text x="913" y="454" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#333">Azure AI Search</text>
+
+<rect x="893" y="464" width="13" height="13" rx="2" fill="#757575"/>
+<text x="913" y="475" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#333">In-process component (not an Azure service)</text>
+
+<rect x="893" y="485" width="13" height="13" rx="2" fill="#FBC02D"/>
+<text x="913" y="496" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#333">Optional / conditional path</text>
+
+<rect x="893" y="506" width="13" height="13" rx="2" fill="#EDE7F6" stroke="#7B1FA2" stroke-width="1"/>
+<text x="913" y="517" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#333">o4-mini reasoning model (Agent 4 only)</text>
+
+<line x1="893" y1="534" x2="906" y2="534" stroke="#555" stroke-width="2"/>
+<text x="913" y="538" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#333">Primary data flow</text>
+
+<line x1="893" y1="551" x2="906" y2="551" stroke="#777" stroke-width="1.5" stroke-dasharray="4,2"/>
+<text x="913" y="555" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#333">Tool invocation / reference</text>
+
+<!-- ══════════════════════════════════════════════ BOTTOM CAPTION -->
+<text x="517" y="862" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#AAA">Next.js is the delivery layer only (API routes + UI) — all ISO 42001 compliance logic lives in the agent pipeline above.</text>
+
+</svg>

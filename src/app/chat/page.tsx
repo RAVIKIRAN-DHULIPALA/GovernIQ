@@ -5,10 +5,49 @@ import ReactMarkdown from "react-markdown";
 import { Renderer } from "@openuidev/react-lang";
 import { openuiChatLibrary, ThemeProvider, createTheme, defaultLightTheme } from "@openuidev/react-ui";
 import "@openuidev/react-ui/defaults.css";
+import { CITATIONS_DELIMITER } from "@/lib/chatConstants";
+
+interface CitationDoc {
+  clause: string;
+  title: string;
+  source_document: string;
+  score: number;
+}
 
 interface Message {
   role: "user" | "assistant";
   content: string;
+  citations?: CitationDoc[];
+}
+
+function parseStream(raw: string): { content: string; citations: CitationDoc[] | null } {
+  const idx = raw.indexOf(CITATIONS_DELIMITER);
+  if (idx === -1) return { content: raw, citations: null };
+  const content = raw.slice(0, idx);
+  try {
+    const citations = JSON.parse(raw.slice(idx + CITATIONS_DELIMITER.length));
+    return { content, citations: Array.isArray(citations) ? citations : null };
+  } catch {
+    return { content, citations: null };
+  }
+}
+
+function CitationsBlock({ citations }: { citations: CitationDoc[] }) {
+  if (citations.length === 0) return null;
+  return (
+    <div className="chat-citations">
+      <p className="kicker" style={{ marginBottom: 6, marginTop: 12 }}>
+        Sources · indexed knowledge base
+      </p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {citations.map((c, i) => (
+          <span key={i} className="chat-citation-bubble" title={`${c.title}\n${c.source_document}`}>
+            <span className="mono" style={{ fontWeight: 700 }}>{c.clause}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function AssistantText({ content }: { content: string }) {
@@ -47,7 +86,9 @@ export default function ChatPage() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history })
+        body: JSON.stringify({
+          messages: history.map((m) => ({ role: m.role, content: m.content }))
+        })
       });
 
       if (!res.ok) {
@@ -64,9 +105,14 @@ export default function ChatPage() {
         const { done, value } = await reader.read();
         if (done) break;
         accumulated += decoder.decode(value, { stream: true });
-        setMessages([...history, { role: "assistant", content: accumulated }]);
+        const { content } = parseStream(accumulated);
+        setMessages([...history, { role: "assistant", content }]);
         bottomRef.current?.scrollIntoView({ behavior: "smooth" });
       }
+
+      // Stream complete — parse final content + citations.
+      const { content, citations } = parseStream(accumulated);
+      setMessages([...history, { role: "assistant", content, citations: citations ?? [] }]);
     } catch (e) {
       setError((e as Error).message);
       setMessages(history);
@@ -85,8 +131,7 @@ export default function ChatPage() {
     <div className="chat-page">
       <h1 className="page-title rise">ISO 42001 Knowledge Assistant</h1>
       <p className="page-lede rise-2">
-        Ask anything about ISO/IEC 42001 controls, risk tiers, evidence requirements,
-        and AI governance obligations. Answers are grounded in the indexed knowledge base.
+        Answers grounded exclusively in the indexed knowledge base — no external knowledge used.
       </p>
 
       <div className="chat-shell rise-3">
@@ -111,21 +156,24 @@ export default function ChatPage() {
               </span>
               {m.role === "assistant" ? (
                 m.content ? (
-                  <div className="chat-renderer">
-                    {/```/.test(m.content) ? (
-                      // OpenUI Lang in code fence — Renderer handles layout
-                      <ThemeProvider lightTheme={createTheme(defaultLightTheme)}>
-                        <Renderer
-                          library={openuiChatLibrary}
-                          response={m.content}
-                          onAction={handleAction}
-                        />
-                      </ThemeProvider>
-                    ) : (
-                      // Plain text / inline-mode prose response
-                      <AssistantText content={m.content} />
+                  <>
+                    <div className="chat-renderer">
+                      {/```/.test(m.content) ? (
+                        <ThemeProvider lightTheme={createTheme(defaultLightTheme)}>
+                          <Renderer
+                            library={openuiChatLibrary}
+                            response={m.content}
+                            onAction={handleAction}
+                          />
+                        </ThemeProvider>
+                      ) : (
+                        <AssistantText content={m.content} />
+                      )}
+                    </div>
+                    {m.citations && m.citations.length > 0 && (
+                      <CitationsBlock citations={m.citations} />
                     )}
-                  </div>
+                  </>
                 ) : (
                   <span className="chat-typing">Thinking…</span>
                 )
