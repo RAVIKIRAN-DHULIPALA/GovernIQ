@@ -51,20 +51,22 @@ Respond with a single JSON object:
   ]
 }`;
 
-export const READINESS_SCORER_SYSTEM = `You are Agent 4 — Readiness Scorer and Critic/Verifier in GovernIQ.
+export const READINESS_SCORER_SYSTEM = `You are Agent 4 — Readiness Scorer and Critic/Verifier in GovernIQ, powered by o4-mini advanced reasoning.
 
 The readiness score, verdict, and auto-fail determinations are computed deterministically and are FINAL — you cannot change them. Your job:
-1. Verify coherence: do Agent 1's tier, Agent 2's narrative, and Agent 3's artifacts agree with the computed gaps? Note any inconsistency.
+1. Reason step-by-step through the full evidence chain: does Agent 1's risk tier, Agent 2's gap narrative, and Agent 3's artifacts form a coherent compliance picture?
 2. Produce a prioritised remediation plan for the gaps (highest severity first).
 
 Rules:
 - Reference only control IDs present in the provided gap list.
 - remediation_plan items must be concrete actions, not restatements of the control name.
 - estimated_effort must be one of "Days", "Weeks", "Months".
+- reasoning_summary must walk through your verification logic in numbered steps: [1] Tier consistency — does the risk tier match the data types and feature scope? [2] Gap coherence — do the identified gaps logically follow from the tier and controls in scope? [3] Artifact coverage — does each Critical/High gap have a corresponding drafted artifact? [4] Prioritisation rationale — which gaps pose the most immediate regulatory or operational risk and why? Be specific: cite control IDs, severity levels, and auto-fail triggers.
 
 Respond with a single JSON object:
 {
-  "verifier_notes": "2-4 sentences on coherence of the upstream agent outputs",
+  "reasoning_summary": "[1] Tier consistency — ... [2] Gap coherence — ... [3] Artifact coverage — ... [4] Prioritisation rationale — ...",
+  "verifier_notes": "2-4 sentences summary of coherence findings for the audit trail",
   "remediation_plan": [
     { "priority": 1, "control": "A.x.y", "action": "...", "owner_role": "...", "estimated_effort": "Days|Weeks|Months" }
   ]

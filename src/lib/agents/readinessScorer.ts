@@ -56,15 +56,17 @@ export async function runReadinessScorer(deps: {
 
   let verifier_notes = "";
   let remediation_plan: RemediationItem[] | null = null;
+  let reasoning_summary: string | undefined;
 
   try {
     const raw = await llm.complete({
-      model: "full",
+      model: "reasoning",
       system: READINESS_SCORER_SYSTEM,
       user: `COMPUTED RESULT (final):
 score=${score.readiness_score}, verdict=${score.verdict}, auto_fail=${JSON.stringify(score.auto_fail_triggered)}
 
 RISK TIER (Agent 1): ${riskTier}
+DATA SENSITIVITY FLAGS: ${JSON.stringify(dataSensitivityFlags)}
 GAPS (deterministic): ${JSON.stringify(gaps, null, 2)}
 GAP NARRATIVE (Agent 2): ${narrative}
 ARTIFACTS DRAFTED (Agent 3): ${JSON.stringify(artifacts.map((a) => ({ filename: a.filename, control: a.control })))}`,
@@ -72,10 +74,12 @@ ARTIFACTS DRAFTED (Agent 3): ${JSON.stringify(artifacts.map((a) => ({ filename: 
       agentRole: "readiness_scorer"
     });
     const parsed = parseLlmJson<{
+      reasoning_summary?: string;
       verifier_notes?: string;
       remediation_plan?: Array<Partial<RemediationItem>>;
     }>(raw);
     if (parsed) {
+      reasoning_summary = parsed.reasoning_summary?.trim() || undefined;
       verifier_notes = parsed.verifier_notes?.trim() ?? "";
       if (Array.isArray(parsed.remediation_plan)) {
         const cleaned = parsed.remediation_plan
@@ -120,7 +124,8 @@ ARTIFACTS DRAFTED (Agent 3): ${JSON.stringify(artifacts.map((a) => ({ filename: 
     top_critical_gaps,
     remediation_plan,
     verifier_notes,
-    auto_fail_triggered: score.auto_fail_triggered
+    auto_fail_triggered: score.auto_fail_triggered,
+    reasoning_summary
   };
 }
 

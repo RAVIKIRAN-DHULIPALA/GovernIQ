@@ -108,6 +108,8 @@ export interface ReadinessResult {
   remediation_plan: RemediationItem[];
   verifier_notes: string;
   auto_fail_triggered: string[];
+  /** Step-by-step reasoning chain from the o4-mini verifier pass. */
+  reasoning_summary?: string;
 }
 
 export interface RemediationItem {
@@ -138,6 +140,8 @@ export interface LedgerRecord {
   rationale: string;
   verifier_notes: string;
   auto_fail_triggered: string[];
+  /** Step-by-step reasoning chain produced by the o4-mini verifier. */
+  reasoning_summary?: string;
   responsible_ai_notice: string;
   agent_versions: Record<string, string>;
 }
@@ -146,7 +150,7 @@ export const AGENT_VERSIONS: Record<string, string> = {
   risk_classifier: "1.0",
   gap_analyzer: "1.0",
   evidence_drafter: "1.0",
-  readiness_scorer: "1.0"
+  readiness_scorer: "2.0-o4-mini"
 };
 
 export const RESPONSIBLE_AI_NOTICE =

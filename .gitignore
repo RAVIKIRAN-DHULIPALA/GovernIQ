@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+coverage/
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+# Copyrighted ISO standard content — never commit
+knowledge_base/*.pdf
+knowledge_base/**/*.pdf
+knowledge_base/iso/
+knowledge_base/chunks/

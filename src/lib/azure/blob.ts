@@ -100,7 +100,6 @@ export class BlobLedgerStore implements LedgerStore {
 
   async get(assessmentId: string): Promise<LedgerRecord | null> {
     await this.ensureContainer();
-    // Defence: blob names come from user-facing ids; reject path tricks.
     if (!/^GOV-[\dA-Za-z-]+$/.test(assessmentId)) return null;
     return withRetry(async () => {
       try {
@@ -112,6 +111,26 @@ export class BlobLedgerStore implements LedgerStore {
         if (err instanceof AzureServiceError) throw err;
         throw new AzureServiceError(
           `Ledger read failed: ${(err as Error).message}`,
+          "blob",
+          isTransientError(err),
+          err
+        );
+      }
+    });
+  }
+
+  async delete(assessmentId: string): Promise<boolean> {
+    await this.ensureContainer();
+    if (!/^GOV-[\dA-Za-z-]+$/.test(assessmentId)) return false;
+    return withRetry(async () => {
+      try {
+        const blob = this.container.getBlockBlobClient(`${assessmentId}.json`);
+        const res = await blob.deleteIfExists();
+        return res.succeeded;
+      } catch (err) {
+        if (err instanceof AzureServiceError) throw err;
+        throw new AzureServiceError(
+          `Ledger delete failed: ${(err as Error).message}`,
           "blob",
           isTransientError(err),
           err

@@ -150,6 +150,7 @@ export async function runAssessment(
     rationale: classification.rationale,
     verifier_notes: readiness.verifier_notes,
     auto_fail_triggered: readiness.auto_fail_triggered,
+    reasoning_summary: readiness.reasoning_summary,
     responsible_ai_notice: RESPONSIBLE_AI_NOTICE,
     agent_versions: AGENT_VERSIONS
   };

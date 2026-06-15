@@ -167,6 +167,29 @@ export function AssessmentResult({ record }: { record: LedgerRecord }) {
         </section>
       )}
 
+      {record.reasoning_summary && (
+        <section className="section">
+          <div className="section-head">
+            <h2>Reasoning trace — Agent 4</h2>
+            <span className="kicker">o4-mini · advanced reasoning</span>
+          </div>
+          <details
+            className="artifact"
+            style={{ marginTop: 18 }}
+          >
+            <summary style={{ fontWeight: 600 }}>
+              View step-by-step reasoning
+              <span className="mono" style={{ fontWeight: 400 }}>
+                Tier · Gaps · Artifacts · Prioritisation
+              </span>
+            </summary>
+            <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+              {record.reasoning_summary}
+            </pre>
+          </details>
+        </section>
+      )}
+
       <section className="section">
         <div className="section-head">
           <h2>Verifier notes — Agent 4</h2>

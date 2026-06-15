@@ -132,7 +132,8 @@ describe("GET /api/ledger", () => {
       list: async () => {
         throw new Error("blob storage unreachable");
       },
-      get: async () => null
+      get: async () => null,
+      delete: async () => false
     };
     const res = await ledgerGet();
     expect(res.status).toBe(502);

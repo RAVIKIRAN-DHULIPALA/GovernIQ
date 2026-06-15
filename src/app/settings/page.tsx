@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
-type Tab = "ontology" | "organisation" | "documents" | "users";
+type Tab = "ontology" | "organisation" | "products" | "documents" | "users";
 
 interface Meta {
   version: number;
@@ -49,6 +49,7 @@ export default function SettingsPage() {
           [
             ["ontology", "Ontology"],
             ["organisation", "Organisation"],
+            ["products", "Products"],
             ["documents", "Documents"],
             ["users", "Users"]
           ] as [Tab, string][]
@@ -92,6 +93,7 @@ export default function SettingsPage() {
           ]}
         />
       )}
+      {tab === "products" && <ProductsPanel />}
       {tab === "documents" && <DocumentsPanel />}
       {tab === "users" && <UsersPanel />}
     </>
@@ -228,6 +230,204 @@ function ConfigPanel({
           Reset to seed
         </button>
       </div>
+    </section>
+  );
+}
+
+// ── Products ─────────────────────────────────────────────────────────────
+interface ProductRow {
+  product_id: string;
+  name: string;
+  category: string;
+  description: string;
+  deployment_status: string;
+  compliance_status: { overall_score: number };
+}
+
+function ProductsPanel() {
+  const [products, setProducts] = useState<ProductRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState({
+    name: "",
+    description: "",
+    category: "",
+    deployment_status: "Development",
+    ai_components: "",
+    data_types: "",
+    third_party_ai: false,
+    third_party_vendors: "",
+    user_count: ""
+  });
+
+  const load = useCallback(() => {
+    fetch("/api/portfolio")
+      .then(async (r) => {
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error ?? `HTTP ${r.status}`);
+        setProducts(d.products);
+        setError(null);
+      })
+      .catch((e) => setError((e as Error).message));
+  }, []);
+
+  useEffect(load, [load]);
+
+  async function addProduct(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    const res = await fetch("/api/portfolio/products", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: form.name.trim(),
+        description: form.description.trim(),
+        category: form.category.trim(),
+        deployment_status: form.deployment_status,
+        ai_components: form.ai_components.split(",").map((s) => s.trim()).filter(Boolean),
+        data_types: form.data_types.split(",").map((s) => s.trim()).filter(Boolean),
+        third_party_ai: form.third_party_ai,
+        third_party_vendors: form.third_party_vendors.split(",").map((s) => s.trim()).filter(Boolean),
+        user_count: form.user_count === "" ? 0 : Number(form.user_count)
+      })
+    });
+    const data = await res.json();
+    setBusy(false);
+    if (!res.ok) {
+      setError(data.error ?? (data.details ? data.details.join("; ") : `HTTP ${res.status}`));
+      return;
+    }
+    setMessage(`Product ${data.product.product_id} — ${data.product.name} added`);
+    setForm({ name: "", description: "", category: "", deployment_status: "Development", ai_components: "", data_types: "", third_party_ai: false, third_party_vendors: "", user_count: "" });
+    load();
+  }
+
+  async function deleteProduct(id: string, name: string) {
+    if (!confirm(`Remove ${name} (${id}) from the portfolio? This does not delete its ledger records.`)) return;
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    const res = await fetch(`/api/portfolio/products/${encodeURIComponent(id)}`, { method: "DELETE" });
+    const data = await res.json();
+    setBusy(false);
+    if (!res.ok) setError(data.error ?? `HTTP ${res.status}`);
+    else setMessage(`${id} removed`);
+    load();
+  }
+
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2>Product portfolio</h2>
+        <span className="kicker">{products?.length ?? "…"} products</span>
+      </div>
+
+      {error && <div className="error-box">{error}</div>}
+      {message && <div className="success-box">{message}</div>}
+
+      {products && (
+        <table className="ledger-table" style={{ marginTop: 16, marginBottom: 36 }}>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th style={{ textAlign: "right" }}>Readiness</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {products.map((p) => (
+              <tr key={p.product_id}>
+                <td className="mono" style={{ fontWeight: 600 }}>{p.product_id}</td>
+                <td style={{ fontWeight: 600 }}>{p.name}</td>
+                <td>{p.category}</td>
+                <td className="mono">{p.deployment_status}</td>
+                <td className="mono" style={{ textAlign: "right" }}>{p.compliance_status.overall_score}%</td>
+                <td>
+                  <button
+                    className="linkish danger"
+                    onClick={() => deleteProduct(p.product_id, p.name)}
+                    disabled={busy}
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <div className="section-head">
+        <h2>Add product</h2>
+      </div>
+      <form
+        onSubmit={addProduct}
+        style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginTop: 18, maxWidth: 820 }}
+      >
+        <div className="field">
+          <label className="kicker">Name *</label>
+          <input className="text-input" required value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        </div>
+        <div className="field">
+          <label className="kicker">Category *</label>
+          <input className="text-input" required value={form.category}
+            placeholder="e.g. Customer AI"
+            onChange={(e) => setForm({ ...form, category: e.target.value })} />
+        </div>
+        <div className="field">
+          <label className="kicker">Deployment status</label>
+          <select value={form.deployment_status}
+            onChange={(e) => setForm({ ...form, deployment_status: e.target.value })}>
+            <option>Development</option>
+            <option>Beta</option>
+            <option>Production</option>
+            <option>Deprecated</option>
+          </select>
+        </div>
+        <div className="field" style={{ gridColumn: "1 / -1" }}>
+          <label className="kicker">Description *</label>
+          <input className="text-input" required value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        </div>
+        <div className="field">
+          <label className="kicker">AI components (comma-separated)</label>
+          <input className="text-input" value={form.ai_components}
+            placeholder="GPT-4o, Azure Speech, DALL-E"
+            onChange={(e) => setForm({ ...form, ai_components: e.target.value })} />
+        </div>
+        <div className="field">
+          <label className="kicker">Data types (comma-separated)</label>
+          <input className="text-input" value={form.data_types}
+            placeholder="Personal data, Voice data"
+            onChange={(e) => setForm({ ...form, data_types: e.target.value })} />
+        </div>
+        <div className="field">
+          <label className="kicker">Third-party vendors (comma-separated)</label>
+          <input className="text-input" value={form.third_party_vendors}
+            placeholder="Azure OpenAI, Anthropic"
+            onChange={(e) => setForm({ ...form, third_party_vendors: e.target.value })} />
+        </div>
+        <div className="field">
+          <label className="kicker">User count</label>
+          <input className="text-input" type="number" min={0} value={form.user_count}
+            onChange={(e) => setForm({ ...form, user_count: e.target.value })} />
+        </div>
+        <div className="field" style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 24 }}>
+          <input type="checkbox" id="tpai" checked={form.third_party_ai}
+            onChange={(e) => setForm({ ...form, third_party_ai: e.target.checked })} />
+          <label className="kicker" htmlFor="tpai" style={{ margin: 0 }}>Uses third-party AI</label>
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}>
+          <button className="btn" disabled={busy}>{busy ? "Adding…" : "Add product"}</button>
+        </div>
+      </form>
     </section>
   );
 }

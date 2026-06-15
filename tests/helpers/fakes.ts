@@ -55,6 +55,12 @@ export class FakeLedger implements LedgerStore {
   async get(id: string): Promise<LedgerRecord | null> {
     return this.records.find((r) => r.assessment_id === id) ?? null;
   }
+  async delete(id: string): Promise<boolean> {
+    const idx = this.records.findIndex((r) => r.assessment_id === id);
+    if (idx === -1) return false;
+    this.records.splice(idx, 1);
+    return true;
+  }
 }
 
 export function defaultDocs(): KnowledgeDocument[] {

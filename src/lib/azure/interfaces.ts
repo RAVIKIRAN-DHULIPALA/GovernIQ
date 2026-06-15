@@ -8,7 +8,7 @@
  */
 import type { LedgerRecord } from "../types";
 
-export type ModelTier = "mini" | "full";
+export type ModelTier = "mini" | "full" | "reasoning";
 
 export type AgentRole =
   | "risk_classifier"
@@ -54,6 +54,7 @@ export interface LedgerStore {
   append(record: LedgerRecord): Promise<void>;
   list(): Promise<LedgerRecord[]>;
   get(assessmentId: string): Promise<LedgerRecord | null>;
+  delete(assessmentId: string): Promise<boolean>;
 }
 
 export interface AzureClients {

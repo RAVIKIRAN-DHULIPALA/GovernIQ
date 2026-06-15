@@ -8,8 +8,17 @@ import type { LedgerRecord } from "@/lib/types";
 export default function LedgerPage() {
   const [records, setRecords] = useState<LedgerRecord[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
   useEffect(() => {
+    fetch("/api/users/me")
+      .then((r) => r.ok ? r.json() : null)
+      .then((d) => setIsAdmin(d?.user?.role === "admin"))
+      .catch(() => {});
+  }, []);
+
+  function load() {
     fetch("/api/ledger")
       .then(async (r) => {
         const d = await r.json();
@@ -17,7 +26,24 @@ export default function LedgerPage() {
         setRecords(d.records);
       })
       .catch((e) => setError((e as Error).message));
-  }, []);
+  }
+
+  useEffect(load, []);
+
+  async function deleteRecord(id: string) {
+    if (!confirm(`Delete assessment ${id}? This cannot be undone.`)) return;
+    setDeleting(id);
+    try {
+      const res = await fetch(`/api/ledger/${encodeURIComponent(id)}`, { method: "DELETE" });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error ?? `HTTP ${res.status}`);
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setDeleting(null);
+    }
+  }
 
   return (
     <>
@@ -62,6 +88,7 @@ export default function LedgerPage() {
               <th>Tier</th>
               <th style={{ textAlign: "right" }}>Score</th>
               <th>Verdict</th>
+              {isAdmin && <th></th>}
             </tr>
           </thead>
           <tbody>
@@ -89,6 +116,17 @@ export default function LedgerPage() {
                 <td>
                   <VerdictStamp verdict={r.verdict} small />
                 </td>
+                {isAdmin && (
+                  <td>
+                    <button
+                      className="linkish danger"
+                      onClick={() => deleteRecord(r.assessment_id)}
+                      disabled={deleting === r.assessment_id}
+                    >
+                      {deleting === r.assessment_id ? "…" : "Delete"}
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
