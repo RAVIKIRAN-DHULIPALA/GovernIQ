@@ -1,3 +1,5 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import type { LedgerRecord } from "@/lib/types";
 import { ScoreBar, SeverityPill, StatusPill, TierPill, VerdictStamp } from "./marks";
 
@@ -42,9 +44,9 @@ export function AssessmentResult({ record }: { record: LedgerRecord }) {
           </div>
         )}
 
-        <p style={{ marginTop: 18, maxWidth: "70ch", color: "var(--ink-soft)" }}>
-          {record.rationale}
-        </p>
+        <div className="chat-text" style={{ marginTop: 18, maxWidth: "70ch", color: "var(--ink-soft)" }}>
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{record.rationale}</ReactMarkdown>
+        </div>
       </section>
 
       <section className="section">
@@ -135,7 +137,9 @@ export function AssessmentResult({ record }: { record: LedgerRecord }) {
                   {a.filename} · {a.control}
                 </span>
               </summary>
-              <pre>{a.content_markdown}</pre>
+              <div className="chat-text" style={{ padding: "16px 18px 20px" }}>
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{a.content_markdown}</ReactMarkdown>
+              </div>
             </details>
           ))}
         </div>
@@ -194,7 +198,9 @@ export function AssessmentResult({ record }: { record: LedgerRecord }) {
         <div className="section-head">
           <h2>Verifier notes — Agent 4</h2>
         </div>
-        <p style={{ padding: "16px 0", maxWidth: "70ch" }}>{record.verifier_notes}</p>
+        <div className="chat-text" style={{ padding: "16px 0", maxWidth: "70ch" }}>
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{record.verifier_notes}</ReactMarkdown>
+        </div>
       </section>
 
       <p className="notice">{record.responsible_ai_notice}</p>

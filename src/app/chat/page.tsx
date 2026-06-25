@@ -2,6 +2,9 @@
 
 import { useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { Renderer } from "@openuidev/react-lang";
 import { openuiChatLibrary, ThemeProvider, createTheme, defaultLightTheme } from "@openuidev/react-ui";
 import "@openuidev/react-ui/defaults.css";
@@ -53,7 +56,36 @@ function CitationsBlock({ citations }: { citations: CitationDoc[] }) {
 function AssistantText({ content }: { content: string }) {
   return (
     <div className="chat-text">
-      <ReactMarkdown>{content}</ReactMarkdown>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          code({ className, children, ...props }) {
+            const match = /language-(\w+)/.exec(className ?? "");
+            const isBlock = !props.ref;
+            return isBlock && match ? (
+              <SyntaxHighlighter
+                style={oneLight}
+                language={match[1]}
+                PreTag="div"
+                customStyle={{
+                  margin: "0 0 8px",
+                  borderRadius: 4,
+                  border: "1px solid var(--rule)",
+                  fontSize: "12.5px",
+                }}
+              >
+                {String(children).replace(/\n$/, "")}
+              </SyntaxHighlighter>
+            ) : (
+              <code className={className} {...props}>
+                {children}
+              </code>
+            );
+          },
+        }}
+      >
+        {content}
+      </ReactMarkdown>
     </div>
   );
 }
