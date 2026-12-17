@@ -392,7 +392,7 @@ export function createServer(): McpServer {
         subRuleIds: z.array(z.string()).optional().describe("Specific technique sub-rules this covers (default: all)."),
         evidence: z.string().optional().describe("Link or reference to evidence (ticket, doc, tool output)."),
       },
-      annotations: { readOnlyHint: false, idempotentHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ auditId, testId, status, notes, subRuleIds, evidence }) => {
       try {
@@ -420,7 +420,7 @@ export function createServer(): McpServer {
         outputDir: z.string().optional(),
         returnFormat: z.enum(["markdown", "json", "none"]).default("markdown").describe("Which rendering to return inline."),
       },
-      annotations: { readOnlyHint: false, idempotentHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ auditId, formats, outputDir, returnFormat }) => {
       try {
