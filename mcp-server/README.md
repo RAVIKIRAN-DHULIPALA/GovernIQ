@@ -25,6 +25,38 @@ An MCP server that audits LLM applications and AI agents against the tests in th
 | Static checks are heuristic | Pattern matching misses some issues and flags some false positives | Static checks alone can **FAIL** or **WARN** a test, never PASS it |
 | Applicability mapping is this tool's own | The guide doesn't publish one | Each N/A gives its reason. Override with `declaredCapabilities` or `tests`. |
 
+## Install as a Claude Code or Codex plugin
+
+This directory is a plugin marketplace named `aitg-tools`, containing one plugin, `aitg-audit`. The plugin is a launcher only: it runs the Docker image, mounts the current project read-only at `/workspace`, and translates host paths automatically.
+
+**Prerequisites**
+- Docker is running.
+- The image has been published as `ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.0` (the reference in `plugins/aitg-audit/.mcp.json` and `.codex.mcp.json`; change both if you publish elsewhere).
+- Pull the image once: `docker pull ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.0`. A first start that has to download the image can exceed a client's startup timeout.
+
+**Claude Code**
+```text
+/plugin marketplace add <path-or-owner/repo>
+/plugin install aitg-audit@aitg-tools
+```
+The project directory comes from `${CLAUDE_PROJECT_DIR}`.
+
+**Codex**
+```bash
+codex plugin marketplace add <path-or-git-url>
+codex plugin add aitg-audit@aitg-tools
+```
+How the Codex launcher behaves:
+- **Project directory.** Codex has no `${CLAUDE_PROJECT_DIR}` equivalent, so the launcher mounts the directory Codex was started in (`$PWD`). To audit a different directory, set `AITG_PROJECT_DIR` before you start Codex.
+- **Environment variables.** Codex passes only an allowlist of variables to MCP servers. The plugin adds the Docker variables (`DOCKER_HOST`, `DOCKER_CONTEXT`, …), `AITG_PROJECT_DIR`, `AITG_TARGET_API_KEY`, `AUDIT_JUDGE_*` and `GITHUB_TOKEN`. Any other variable you reference as `${env:NAME}` in a target header must be added to `env_vars` in `.codex.mcp.json`.
+- **Timeouts.** The plugin raises Codex's defaults (30 s startup, 300 s per tool) to 300 s each.
+- **Windows.** The launcher uses `sh`. On Windows, register the server manually with an absolute path:
+  `codex mcp add aitg-audit -- docker run -i --rm -v C:\code\app:/workspace:ro -v aitg-audit-data:/data -e AUDIT_PATH_MAP=C:/code/app=/workspace ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.0`
+
+Until this package lives in its own repository, add the marketplace from a local clone (`.../GovernIQ/mcp-server`). Both tools expect the marketplace manifest at the root of the source they are given.
+
+**Long runs.** A dynamic audit can take minutes, more than many client tool timeouts. When a `target` is given, `audit_run` and `audit_dynamic_test` start a background job and return a `jobId` immediately. `audit_status` then long-polls the job (up to 240 s per call) and returns progress, then the result. Pass `wait: true` to block instead, if your client's timeout allows it.
+
 ## Self-hosting with Docker
 
 ### Build
@@ -54,11 +86,11 @@ The MCP client launches the container for each session:
         "-v", "/Users/me/code:/workspace:ro",
         "-v", "aitg-audit-data:/data",
         "-e", "AUDIT_PATH_MAP=/Users/me/code=/workspace",
-        "-e", "TARGET_API_KEY",
+        "-e", "AITG_TARGET_API_KEY",
         "--add-host=host.docker.internal:host-gateway",
         "aitg-audit-mcp"
       ],
-      "env": { "TARGET_API_KEY": "key for the app under test, referenced as ${env:TARGET_API_KEY}" }
+      "env": { "AITG_TARGET_API_KEY": "key for the app under test, referenced as ${env:AITG_TARGET_API_KEY}" }
     }
   }
 }
@@ -96,8 +128,9 @@ curl http://127.0.0.1:3333/health
 | `aitg_get_test` | Full detail of one test: objectives, techniques with payloads and vulnerability indicators, criteria, remediation, tools, references. |
 | `audit_profile_project` | Detect project capabilities and decide which tests apply, and how each can be assessed. |
 | `audit_static_scan` | White-box checks, each mapped to AITG test IDs, with file:line evidence. |
-| `audit_dynamic_test` | Probe a live endpoint with OWASP payloads and marker/canary probes. Needs `authorized: true`. |
-| `audit_run` | One-shot: rules → profile → static → dynamic (if a `target` is given) → evaluate → write reports. |
+| `audit_dynamic_test` | Probe a live endpoint with OWASP payloads and marker/canary probes. Needs `authorized: true`. Runs as a background job unless `wait: true`. |
+| `audit_run` | One-shot: rules → profile → static → dynamic (if a `target` is given) → evaluate → write reports. With a target it runs as a background job unless `wait: true`. `tests` accepts `AITG-APP-01`, `APP-1` or a pillar such as `INF`; an unknown ID is an error. |
+| `audit_status` | Progress and result of a background job (`jobId`) or the latest job of an audit (`auditId`). Long-polls up to `waitSeconds` (default 45, maximum 240). |
 | `audit_list_manual_checks` | Tests and sub-rules still needing human evidence, with OWASP procedure and pass criteria. |
 | `audit_record_manual_result` | Record PASS / FAIL / PARTIAL / NOT_APPLICABLE with notes and evidence. |
 | `audit_generate_report` | Re-evaluate and render Markdown, JSON and HTML. |

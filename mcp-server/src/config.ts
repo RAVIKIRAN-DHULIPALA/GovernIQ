@@ -35,7 +35,7 @@ export const config = {
   pathMap: list(env.AUDIT_PATH_MAP)
     .map((pair) => pair.split("="))
     .filter((kv) => kv.length === 2 && kv[0] && kv[1])
-    .map(([from, to]) => ({ from: from.replace(/\/+$/, ""), to: to.replace(/\/+$/, "") })),
+    .map(([from, to]) => ({ from: from.replace(/\\/g, "/").replace(/\/+$/, ""), to: to.replace(/\/+$/, "") })),
 
   // --- Runtime: Docker is the only supported way to self-host ------------------------
   inContainer: env.AITG_AUDIT_IN_CONTAINER === "1",

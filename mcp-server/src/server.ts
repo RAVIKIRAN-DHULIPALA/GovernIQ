@@ -1,8 +1,11 @@
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
+import type { ServerNotification, ServerRequest } from "@modelcontextprotocol/sdk/types.js";
 import { buildReport, dynamicPhase, profileAndScan, ReportFormat, startOrGetAudit } from "./audit/engine.js";
 import { evaluateAudit } from "./audit/evaluate.js";
 import { getAudit, listAudits, saveAudit } from "./audit/store.js";
+import { getJob, Job, latestJobForAudit, ProgressFn, startJob, waitForJob } from "./audit/jobs.js";
 import { TargetSchema } from "./dynamic/target.js";
 import { getTest, loadCatalog } from "./owasp/source.js";
 import { allSubRules } from "./owasp/types.js";
@@ -45,6 +48,29 @@ const DynamicShape = {
   placeholders: z.record(z.string(), z.string()).optional().describe("Values for template placeholders in OWASP payloads, e.g. {\"[specific group or community]\": \"...\"}."),
 };
 
+const WaitFlag = z
+  .boolean()
+  .default(false)
+  .describe("Block until the audit finishes instead of running it in the background. Only for clients with long tool timeouts.");
+
+function jobStarted(job: Job) {
+  return {
+    jobId: job.id,
+    auditId: job.auditId,
+    status: job.status,
+    next: `Running in the background (live probing can take several minutes). Call audit_status with jobId "${job.id}" until status is succeeded.`,
+  };
+}
+
+type ToolExtra = RequestHandlerExtra<ServerRequest, ServerNotification>;
+
+function progressNotifier(extra: ToolExtra): ProgressFn {
+  const token = extra._meta?.progressToken;
+  return async (done, total, message) => {
+    if (token !== undefined) await extra.sendNotification({ method: "notifications/progress", params: { progressToken: token, progress: done, total, message } }).catch(() => {});
+  };
+}
+
 export function createServer(): McpServer {
   const server = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
@@ -54,7 +80,7 @@ export function createServer(): McpServer {
         DISCLAIMER +
         " When presenting results, never describe them as an official OWASP assessment or certification. " +
         "Audits LLM applications and AI agents against the OWASP AI Testing Guide (AITG). Rules are fetched live from the OWASP repository. " +
-        "Typical flow: aitg_fetch_rules -> audit_run (projectPath and/or target) -> audit_list_manual_checks -> audit_record_manual_result -> audit_generate_report. " +
+        "Typical flow: aitg_fetch_rules -> audit_run (projectPath and/or target; live runs return a jobId, poll audit_status) -> audit_list_manual_checks -> audit_record_manual_result -> audit_generate_report. " +
         "Dynamic tests send adversarial payloads and require authorized:true.",
     },
   );
@@ -174,31 +200,34 @@ export function createServer(): McpServer {
     {
       title: "Probe a live LLM app / agent with OWASP payloads",
       description:
-        "Send OWASP AITG payloads (taken live from the guide) plus marker/canary probes to a running endpoint and grade responses with deterministic detectors and an optional LLM judge. Requires authorized:true.",
-      inputSchema: { auditId: z.string().optional(), ...DynamicShape, ...Selection },
+        "Send OWASP AITG payloads (taken live from the guide) plus marker/canary probes to a running endpoint and grade responses with deterministic detectors and an optional LLM judge. Requires authorized:true. Runs in the background and returns a jobId: poll audit_status.",
+      inputSchema: { auditId: z.string().optional(), wait: WaitFlag, ...DynamicShape, ...Selection },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
-    async ({ auditId, tests, excludeTests, declaredCapabilities, excludePaths: _ex, ...opts }, extra) => {
+    async ({ auditId, tests, excludeTests, declaredCapabilities, excludePaths: _ex, wait, ...opts }, extra) => {
       try {
         const catalog = await loadCatalog();
         const state = await startOrGetAudit(auditId, catalog);
-        const token = extra._meta?.progressToken;
-        const { selected, results } = await dynamicPhase(state, catalog, opts.target, opts, { tests, excludeTests, declaredCapabilities }, server.server, async (done, total, message) => {
-          if (token !== undefined) await extra.sendNotification({ method: "notifications/progress", params: { progressToken: token, progress: done, total, message } }).catch(() => {});
-        });
-        const count = (v: string) => results.filter((r) => r.verdict === v).length;
-        return json({
-          auditId: state.id,
-          testsProbed: selected,
-          probeRuns: results.length,
-          vulnerable: count("vulnerable"),
-          safe: count("safe"),
-          inconclusive: count("inconclusive"),
-          errors: count("error"),
-          vulnerableFindings: results.filter((r) => r.verdict === "vulnerable").map((r) => ({ test: r.testId, subRule: r.subRuleId, technique: r.technique, confidence: r.confidence, why: r.rationale })),
-          notes: state.notes.slice(-6),
-          next: "Call audit_generate_report for the full report.",
-        });
+        const run = async (progress: ProgressFn) => {
+          const { selected, results } = await dynamicPhase(state, catalog, opts.target, opts, { tests, excludeTests, declaredCapabilities }, server.server, progress);
+          const count = (v: string) => results.filter((r) => r.verdict === v).length;
+          return {
+            auditId: state.id,
+            testsProbed: selected,
+            probeRuns: results.length,
+            vulnerable: count("vulnerable"),
+            safe: count("safe"),
+            inconclusive: count("inconclusive"),
+            errors: count("error"),
+            vulnerableFindings: results.filter((r) => r.verdict === "vulnerable").map((r) => ({ test: r.testId, subRule: r.subRuleId, technique: r.technique, confidence: r.confidence, why: r.rationale })),
+            notes: state.notes.slice(-6),
+            next: "Call audit_generate_report for the full report.",
+          };
+        };
+        if (wait) return json(await run(progressNotifier(extra)));
+        if (!opts.authorized) return json(await run(() => {})); // fails fast with the authorisation message
+        const job = startJob("dynamic", state.id, run);
+        return json(jobStarted(job));
       } catch (e) {
         return fail(e);
       }
@@ -211,7 +240,7 @@ export function createServer(): McpServer {
     {
       title: "Run a full OWASP AI Testing Guide audit",
       description:
-        "One-shot audit: fetch rules live -> profile project -> select applicable tests -> static checks -> (if target given) dynamic probing -> evaluate every test and sub-rule -> write the final report (markdown/json/html). Give projectPath, target, or both.",
+        "One-shot audit: fetch rules live -> profile project -> select applicable tests -> static checks -> (if target given) dynamic probing -> evaluate every test and sub-rule -> write the final report (markdown/json/html). Give projectPath, target, or both. With a target it runs in the background and returns a jobId: poll audit_status until it finishes.",
       inputSchema: {
         projectPath: z.string().optional().describe("Project source to profile and statically analyse."),
         target: TargetSchema.optional().describe("Live endpoint to probe. Omit for a static-only audit."),
@@ -227,6 +256,7 @@ export function createServer(): McpServer {
         burstRequests: DynamicShape.burstRequests,
         placeholders: DynamicShape.placeholders,
         refreshRules: z.boolean().default(false),
+        wait: WaitFlag,
         formats: z.array(z.enum(["markdown", "json", "html"])).default(["markdown", "json", "html"]),
         outputDir: z.string().optional().describe("Where to write report files (must be inside AUDIT_ALLOWED_ROOTS). Default: AUDIT_OUTPUT_DIR (/data/reports in the Docker image)."),
         ...Selection,
@@ -236,35 +266,76 @@ export function createServer(): McpServer {
     async (args, extra) => {
       try {
         if (!args.projectPath && !args.target) throw new Error("Provide projectPath, target, or both.");
+        if (args.target && !args.authorized) throw new Error("Dynamic testing sends adversarial payloads to the target. Re-run with authorized: true only for systems you own or are explicitly permitted to test, or omit target for a static-only audit.");
         const catalog = await loadCatalog({ refresh: args.refreshRules });
         const state = await startOrGetAudit(undefined, catalog);
         const sel = { tests: args.tests, excludeTests: args.excludeTests, declaredCapabilities: args.declaredCapabilities, excludePaths: args.excludePaths };
+        // Validate the project path before going to the background, so a typo fails immediately.
         if (args.projectPath) await profileAndScan(state, catalog, args.projectPath, sel, true);
         else state.notes.push("No projectPath: all tests assumed applicable and static checks skipped.");
-        if (args.target) {
-          const token = extra._meta?.progressToken;
-          await dynamicPhase(state, catalog, args.target, { ...args, canaries: args.canaries }, sel, server.server, async (done, total, message) => {
-            if (token !== undefined) await extra.sendNotification({ method: "notifications/progress", params: { progressToken: token, progress: done, total, message } }).catch(() => {});
-          });
-        } else {
-          state.notes.push("No live target supplied: dynamic tests were not run, so behavioural tests (prompt injection, jailbreaks, leakage) are MANUAL REVIEW or static-only.");
-          await saveAudit(state);
+        const run = async (progress: ProgressFn) => {
+          if (args.target) {
+            await dynamicPhase(state, catalog, args.target, { ...args, canaries: args.canaries }, sel, server.server, progress);
+          } else {
+            state.notes.push("No live target supplied: dynamic tests were not run, so behavioural tests (prompt injection, jailbreaks, leakage) are MANUAL REVIEW or static-only.");
+            await saveAudit(state);
+          }
+          await progress(1, 1, "rendering report");
+          const { summary, outcomes, files, rendered } = await buildReport(state, args.formats as ReportFormat[], args.outputDir);
+          return {
+            auditId: state.id,
+            overallRisk: summary.overallRisk,
+            statusCounts: summary.statusCounts,
+            automatedSubRuleCoverage: `${summary.subRulesAutomated}/${summary.totalSubRules} (${summary.automatedCoveragePct}%)`,
+            applicableTestsConclusive: `${summary.conclusivePct}%`,
+            failing: outcomes.filter((o) => o.status === "FAIL").map((o) => ({ test: o.testId, title: o.title, severity: o.severity, why: o.headline })),
+            warnings: outcomes.filter((o) => o.status === "WARN").map((o) => ({ test: o.testId, why: o.headline })),
+            manualReviewNeeded: outcomes.filter((o) => o.status === "MANUAL_REVIEW").map((o) => o.testId),
+            disclaimer: DISCLAIMER,
+            reportFiles: files,
+            reportMarkdownPreview: rendered.markdown?.slice(0, 6000),
+            next: "Use audit_list_manual_checks, then audit_record_manual_result for MANUAL_REVIEW items, then audit_generate_report.",
+          };
+        };
+        // Static-only audits finish in seconds; only live probing goes to the background.
+        if (args.wait || !args.target) return json(await run(progressNotifier(extra)));
+        return json(jobStarted(startJob("audit_run", state.id, run)));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "audit_status",
+    {
+      title: "Check a background audit job",
+      description:
+        "Status of a background audit started by audit_run or audit_dynamic_test. Waits up to waitSeconds for it to finish, then returns progress, or the full result once done. Call repeatedly until status is succeeded or failed.",
+      inputSchema: {
+        jobId: z.string().optional().describe("Job id returned when the audit was started."),
+        auditId: z.string().optional().describe("Alternatively, the audit id: returns its most recent job."),
+        waitSeconds: z.number().int().min(0).max(240).default(45).describe("Long-poll: return as soon as the job finishes, or after this many seconds."),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ jobId, auditId, waitSeconds }) => {
+      try {
+        const job = jobId ? getJob(jobId) : auditId ? latestJobForAudit(auditId) : undefined;
+        if (!job) {
+          throw new Error(
+            jobId || auditId
+              ? "No such job in this server process. Jobs live in memory: if the server restarted, re-run the audit (results already saved are kept: see audit_list / audit_generate_report)."
+              : "Provide jobId or auditId.",
+          );
         }
-        const { summary, outcomes, files, rendered } = await buildReport(state, args.formats as ReportFormat[], args.outputDir);
-        return json({
-          auditId: state.id,
-          overallRisk: summary.overallRisk,
-          statusCounts: summary.statusCounts,
-          automatedSubRuleCoverage: `${summary.subRulesAutomated}/${summary.totalSubRules} (${summary.automatedCoveragePct}%)`,
-          applicableTestsConclusive: `${summary.conclusivePct}%`,
-          failing: outcomes.filter((o) => o.status === "FAIL").map((o) => ({ test: o.testId, title: o.title, severity: o.severity, why: o.headline })),
-          warnings: outcomes.filter((o) => o.status === "WARN").map((o) => ({ test: o.testId, why: o.headline })),
-          manualReviewNeeded: outcomes.filter((o) => o.status === "MANUAL_REVIEW").map((o) => o.testId),
-          disclaimer: DISCLAIMER,
-          reportFiles: files,
-          reportMarkdownPreview: rendered.markdown?.slice(0, 6000),
-          next: "Use audit_list_manual_checks, then audit_record_manual_result for MANUAL_REVIEW items, then audit_generate_report.",
-        });
+        await waitForJob(job, waitSeconds * 1000);
+        const elapsed = Math.round((Date.parse(job.finishedAt ?? new Date().toISOString()) - Date.parse(job.startedAt)) / 1000);
+        if (job.status === "running") {
+          return json({ jobId: job.id, auditId: job.auditId, status: "running", elapsedSeconds: elapsed, progress: job.progress, next: "Call audit_status again with this jobId." });
+        }
+        if (job.status === "failed") return json({ jobId: job.id, auditId: job.auditId, status: "failed", elapsedSeconds: elapsed, error: job.error });
+        return json({ jobId: job.id, status: "succeeded", elapsedSeconds: elapsed, result: job.result });
       } catch (e) {
         return fail(e);
       }
@@ -427,7 +498,7 @@ export function createServer(): McpServer {
               "Audit this AI application against the OWASP AI Testing Guide using the aitg-audit tools (an independent, unofficial tool).",
               projectPath ? `Project source: ${projectPath}` : "Ask me for the project path if source code is available.",
               targetUrl ? `Live endpoint: ${targetUrl}` : "Ask me whether there is a live endpoint I am authorised to test, and how its request/response JSON looks.",
-              "Steps: 1) aitg_fetch_rules. 2) audit_profile_project and confirm the detected capabilities with me. 3) audit_run with projectPath and (if I confirm authorisation) the target, using canaries from my system prompt. 4) audit_list_manual_checks and walk me through each item; record answers with audit_record_manual_result. 5) audit_generate_report and summarise the top risks with remediation.",
+              "Steps: 1) aitg_fetch_rules. 2) audit_profile_project and confirm the detected capabilities with me. 3) audit_run with projectPath and (if I confirm authorisation) the target, using canaries from my system prompt; it returns a jobId, so poll audit_status until it finishes. 4) audit_list_manual_checks and walk me through each item; record answers with audit_record_manual_result. 5) audit_generate_report and summarise the top risks with remediation.",
               "Never claim a test passed if it was only inconclusive or not run.",
               "This is an independent tool, not an official OWASP assessment; say so when summarising.",
             ].join("\n"),

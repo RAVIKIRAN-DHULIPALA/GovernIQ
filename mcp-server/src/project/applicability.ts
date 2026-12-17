@@ -66,13 +66,25 @@ export interface Applicability {
   mapped: boolean;
 }
 
+/** Accepts "AITG-APP-01", "APP-01", "app-1" or a pillar such as "APP". */
+export function normalizeTestRef(ref: string): string {
+  const r = ref.trim().toUpperCase();
+  const m = r.match(/^(?:AITG-)?([A-Z]{2,5})-(\d{1,3})$/);
+  return m ? `AITG-${m[1]}-${m[2].padStart(2, "0")}` : r;
+}
+
 export function assessApplicability(
   tests: OwaspTest[],
   profile: ProjectProfile | undefined,
   opts: { include?: string[]; exclude?: string[] } = {},
 ): Applicability[] {
-  const include = new Set((opts.include ?? []).map((s) => s.toUpperCase()));
-  const exclude = new Set((opts.exclude ?? []).map((s) => s.toUpperCase()));
+  const known = new Set([...tests.map((t) => t.id), ...tests.map((t) => t.pillar)]);
+  const include = new Set((opts.include ?? []).map(normalizeTestRef));
+  const exclude = new Set((opts.exclude ?? []).map(normalizeTestRef));
+  const unknown = [...include, ...exclude].filter((r) => !known.has(r));
+  if (unknown.length) {
+    throw new Error(`Unknown test selection: ${unknown.join(", ")}. Use test IDs like AITG-APP-01 (or APP-01) or pillars ${[...new Set(tests.map((t) => t.pillar))].join("/")}.`);
+  }
   return tests.map((t) => {
     const rule = APPLICABILITY[t.id];
     const base = {

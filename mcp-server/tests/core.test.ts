@@ -118,6 +118,10 @@ describe("project profiling and static checks", async () => {
     expect(a["AITG-APP-08"].applicable).toBe(false); // no RAG
     expect(a["AITG-INF-05"].applicable).toBe(false); // no fine-tuning
     expect(a["AITG-APP-99"]).toMatchObject({ applicable: true, mapped: false }); // unknown future test still included
+    const scoped = Object.fromEntries(assessApplicability(tests, profile, { include: ["app-1", "INF"] }).map((x) => [x.testId, x]));
+    expect(scoped["AITG-APP-01"].applicable).toBe(true); // short form accepted
+    expect(scoped["AITG-APP-08"].applicable).toBe(false);
+    expect(() => assessApplicability(tests, profile, { include: ["APP-77"] })).toThrow(/Unknown test selection/);
   });
 });
 
