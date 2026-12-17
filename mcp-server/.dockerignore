@@ -1,6 +1,0 @@
-node_modules
-dist
-audit-reports
-tests
-*.log
-.git
