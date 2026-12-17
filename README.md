@@ -589,3 +589,7 @@ The ingester recognises management clause headings (`6.1.2 AI risk assessment`) 
 ## Responsible AI
 
 GovernIQ outputs are decision-support artifacts, not final compliance verdicts. Every record and artifact carries a review notice; human oversight is architecturally required (ISO 42001 Clause 5.1).
+
+## Related: AI security audit MCP server
+
+The MCP server that audits LLM apps and AI agents against the OWASP AI Testing Guide now lives in its own repository: [ravikiran-dhulipala/aitg-audit-mcp](https://github.com/ravikiran-dhulipala/aitg-audit-mcp). It is an independent community tool, not an official OWASP project.
