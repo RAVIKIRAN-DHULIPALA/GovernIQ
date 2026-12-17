@@ -11,7 +11,7 @@ export const config = {
   owaspRef: env.OWASP_AITG_REF ?? "main",
   owaspLocalPath: env.OWASP_AITG_LOCAL_PATH || undefined,
   githubToken: env.GITHUB_TOKEN || env.GH_TOKEN || undefined,
-  cacheDir: env.OWASP_AUDIT_CACHE_DIR ?? path.join(os.homedir(), ".cache", "owasp-ai-audit-mcp"),
+  cacheDir: env.OWASP_AUDIT_CACHE_DIR ?? path.join(os.homedir(), ".cache", "aitg-audit-mcp"),
   cacheTtlMs: num(env.OWASP_AITG_CACHE_TTL_HOURS, 24) * 3600_000,
   fetchTimeoutMs: num(env.OWASP_FETCH_TIMEOUT_MS, 20_000),
 
@@ -31,12 +31,23 @@ export const config = {
     apiKeyHeader: env.AUDIT_JUDGE_API_KEY_HEADER || undefined,
   },
 
+  /** Host-to-container path prefixes, "hostPrefix=containerPrefix;..." so clients can pass host paths. */
+  pathMap: list(env.AUDIT_PATH_MAP)
+    .map((pair) => pair.split("="))
+    .filter((kv) => kv.length === 2 && kv[0] && kv[1])
+    .map(([from, to]) => ({ from: from.replace(/\/+$/, ""), to: to.replace(/\/+$/, "") })),
+
+  // --- Runtime: Docker is the only supported way to self-host ------------------------
+  inContainer: env.OWASP_AUDIT_IN_CONTAINER === "1",
+  devMode: env.OWASP_AUDIT_DEV === "1",
+
   // --- HTTP transport ----------------------------------------------------------------
   http: {
     host: env.MCP_HTTP_HOST ?? "127.0.0.1",
     port: num(env.MCP_HTTP_PORT ?? env.PORT, 3333),
     authToken: env.MCP_AUTH_TOKEN || undefined,
     allowedOrigins: list(env.MCP_ALLOWED_ORIGINS),
+    allowUnauthenticated: env.MCP_ALLOW_UNAUTHENTICATED === "1",
   },
 };
 
@@ -49,3 +60,8 @@ export function setTransportMode(m: TransportMode) {
 export function judgeApiConfigured(): boolean {
   return !!(config.judge.baseUrl && config.judge.model);
 }
+
+export const DISCLAIMER =
+  "Independent community tool. NOT an official OWASP project and not affiliated with, endorsed by, or maintained by the OWASP Foundation " +
+  "or the OWASP AI Testing Guide team. It reads the publicly published OWASP AI Testing Guide (CC BY-SA 4.0) as its rule source; " +
+  "test selection, probes, detectors and verdicts are this tool's own interpretation. \"OWASP\" is a trademark of the OWASP Foundation.";

@@ -97,7 +97,7 @@ export async function buildReport(state: AuditState, formats: ReportFormat[], ou
   try {
     await mkdir(resolvedDir, { recursive: true });
     for (const f of formats) {
-      const file = path.join(resolvedDir, `owasp-ai-audit-${state.id}.${f === "markdown" ? "md" : f}`);
+      const file = path.join(resolvedDir, `aitg-audit-${state.id}.${f === "markdown" ? "md" : f}`);
       await writeFile(file, rendered[f]!);
       files.push(file);
     }

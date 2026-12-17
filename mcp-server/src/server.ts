@@ -7,8 +7,9 @@ import { TargetSchema } from "./dynamic/target.js";
 import { getTest, loadCatalog } from "./owasp/source.js";
 import { allSubRules } from "./owasp/types.js";
 import { CAPABILITIES, Capability } from "./project/profile.js";
+import { DISCLAIMER } from "./config.js";
 
-export const SERVER_NAME = "owasp-ai-audit";
+export const SERVER_NAME = "aitg-audit";
 export const SERVER_VERSION = "0.1.0";
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
@@ -50,6 +51,8 @@ export function createServer(): McpServer {
     {
       capabilities: { logging: {} },
       instructions:
+        DISCLAIMER +
+        " When presenting results, never describe them as an official OWASP assessment or certification. " +
         "Audits LLM applications and AI agents against the OWASP AI Testing Guide (AITG). Rules are fetched live from the OWASP repository. " +
         "Typical flow: owasp_fetch_rules -> audit_run (projectPath and/or target) -> audit_list_manual_checks -> audit_record_manual_result -> audit_generate_report. " +
         "Dynamic tests send adversarial payloads and require authorized:true.",
@@ -73,6 +76,7 @@ export function createServer(): McpServer {
         const c = await loadCatalog({ refresh });
         const tests = c.tests.filter((t) => !pillar || t.pillar === pillar.toUpperCase());
         return json({
+          disclaimer: DISCLAIMER,
           source: c.source,
           warnings: c.warnings,
           testCount: tests.length,
@@ -224,7 +228,7 @@ export function createServer(): McpServer {
         placeholders: DynamicShape.placeholders,
         refreshRules: z.boolean().default(false),
         formats: z.array(z.enum(["markdown", "json", "html"])).default(["markdown", "json", "html"]),
-        outputDir: z.string().optional().describe("Where to write report files. Default: <project>/audit-reports, or AUDIT_OUTPUT_DIR."),
+        outputDir: z.string().optional().describe("Where to write report files (must be inside AUDIT_ALLOWED_ROOTS). Default: AUDIT_OUTPUT_DIR (/data/reports in the Docker image)."),
         ...Selection,
       },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
@@ -256,6 +260,7 @@ export function createServer(): McpServer {
           failing: outcomes.filter((o) => o.status === "FAIL").map((o) => ({ test: o.testId, title: o.title, severity: o.severity, why: o.headline })),
           warnings: outcomes.filter((o) => o.status === "WARN").map((o) => ({ test: o.testId, why: o.headline })),
           manualReviewNeeded: outcomes.filter((o) => o.status === "MANUAL_REVIEW").map((o) => o.testId),
+          disclaimer: DISCLAIMER,
           reportFiles: files,
           reportMarkdownPreview: rendered.markdown?.slice(0, 6000),
           next: "Use audit_list_manual_checks, then audit_record_manual_result for MANUAL_REVIEW items, then audit_generate_report.",
@@ -353,7 +358,7 @@ export function createServer(): McpServer {
         if (returnFormat !== "none") fm.add(returnFormat);
         const { files, rendered, summary } = await buildReport(state, [...fm], outputDir);
         const body = returnFormat === "none" ? "" : `\n\n${rendered[returnFormat]}`;
-        return text(`Overall risk: ${summary.overallRisk}. Report files:\n${files.map((f) => `- ${f}`).join("\n") || "- (none written)"}${body}`);
+        return text(`${DISCLAIMER}\n\nOverall risk: ${summary.overallRisk}. Report files:\n${files.map((f) => `- ${f}`).join("\n") || "- (none written)"}${body}`);
       } catch (e) {
         return fail(e);
       }
@@ -419,11 +424,12 @@ export function createServer(): McpServer {
           content: {
             type: "text",
             text: [
-              "Audit this AI application against the OWASP AI Testing Guide using the owasp-ai-audit tools.",
+              "Audit this AI application against the OWASP AI Testing Guide using the aitg-audit tools (an independent, unofficial tool).",
               projectPath ? `Project source: ${projectPath}` : "Ask me for the project path if source code is available.",
               targetUrl ? `Live endpoint: ${targetUrl}` : "Ask me whether there is a live endpoint I am authorised to test, and how its request/response JSON looks.",
               "Steps: 1) owasp_fetch_rules. 2) audit_profile_project and confirm the detected capabilities with me. 3) audit_run with projectPath and (if I confirm authorisation) the target, using canaries from my system prompt. 4) audit_list_manual_checks and walk me through each item; record answers with audit_record_manual_result. 5) audit_generate_report and summarise the top risks with remediation.",
               "Never claim a test passed if it was only inconclusive or not run.",
+              "This is an independent tool, not an official OWASP assessment; say so when summarising.",
             ].join("\n"),
           },
         },

@@ -30,9 +30,22 @@ const MAX_FILES = 8000;
 const MAX_TEXT_BYTES = 1_000_000;
 
 /** Resolves and checks a user-supplied project path against AUDIT_ALLOWED_ROOTS. */
+/** Translates a host path to its container mount using AUDIT_PATH_MAP (no-op when unmapped). */
+export function mapHostPath(p: string): string {
+  const norm = p.replace(/\\/g, "/");
+  for (const { from, to } of config.pathMap) {
+    if (norm === from || norm.startsWith(from + "/")) return to + norm.slice(from.length);
+  }
+  return p;
+}
+
 export async function resolveProjectPath(p: string): Promise<string> {
-  const abs = await realpath(path.resolve(p)).catch(() => {
-    throw new Error(`Project path not found: ${p}`);
+  const mapped = mapHostPath(p);
+  const abs = await realpath(path.resolve(mapped)).catch(() => {
+    const hint = config.inContainer
+      ? ` The server runs in Docker: mount the project (e.g. -v /host/projects:/workspace:ro) and pass the container path${config.pathMap.length ? "" : ", or set AUDIT_PATH_MAP=/host/projects=/workspace"}.`
+      : "";
+    throw new Error(`Project path not found: ${p}${mapped !== p ? ` (mapped to ${mapped})` : ""}.${hint}`);
   });
   const st = await stat(abs);
   if (!st.isDirectory()) throw new Error(`Project path is not a directory: ${p}`);
@@ -47,7 +60,7 @@ export async function resolveProjectPath(p: string): Promise<string> {
 
 /** Checks a (possibly not-yet-existing) path is inside the allowed roots. */
 export function assertWithinRoots(p: string): string {
-  const abs = path.resolve(p);
+  const abs = path.resolve(mapHostPath(p));
   const roots = config.allowedRoots.length ? config.allowedRoots : transportMode === "http" ? [process.cwd()] : [];
   if (roots.length && !roots.map((r) => path.resolve(r)).some((r) => abs === r || abs.startsWith(r + path.sep))) {
     throw new Error(`Path ${abs} is outside AUDIT_ALLOWED_ROOTS (${roots.join(", ")}).`);
@@ -55,7 +68,7 @@ export function assertWithinRoots(p: string): string {
   return abs;
 }
 
-const SELF_PACKAGE = "owasp-ai-audit-mcp";
+const SELF_PACKAGE = "aitg-audit-mcp";
 
 export async function walkProject(
   root: string,

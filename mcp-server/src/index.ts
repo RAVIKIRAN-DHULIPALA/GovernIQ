@@ -4,7 +4,7 @@ import { createServer as createHttpServer, IncomingMessage, ServerResponse } fro
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
-import { config, setTransportMode, TransportMode } from "./config.js";
+import { config, DISCLAIMER, setTransportMode, TransportMode } from "./config.js";
 import { createServer, SERVER_NAME, SERVER_VERSION } from "./server.js";
 
 function parseArgs(argv: string[]) {
@@ -22,7 +22,8 @@ function parseArgs(argv: string[]) {
     else if (a.startsWith("--host=")) out.host = a.split("=")[1];
     else if (a === "--help" || a === "-h") {
       process.stderr.write(
-        `${SERVER_NAME} ${SERVER_VERSION}\n\nUsage: owasp-ai-audit-mcp [--transport stdio|http] [--port 3333] [--host 127.0.0.1]\n\n` +
+        `${SERVER_NAME} ${SERVER_VERSION}\n\n${DISCLAIMER}\n\nSupported deployment: the Docker image only (see README.md).\n` +
+          `Usage (inside the container): [--transport stdio|http] [--port 3333] [--host 0.0.0.0]\n\n` +
           `HTTP endpoint: POST/GET/DELETE /mcp (Streamable HTTP), GET /health\nSee README.md for environment variables.\n`,
       );
       process.exit(0);
@@ -82,7 +83,13 @@ async function startHttp(host: string, port: number) {
   setTransportMode("http");
   const loopback = ["127.0.0.1", "localhost", "::1"].includes(host);
   if (!loopback && !config.http.authToken) {
-    log("WARNING: listening on a non-loopback interface without MCP_AUTH_TOKEN. Anyone who can reach this port can read files under AUDIT_ALLOWED_ROOTS and send attack traffic from this host.");
+    if (!config.http.allowUnauthenticated) {
+      throw new Error(
+        `Refusing to listen on ${host} without MCP_AUTH_TOKEN: anyone who can reach the port could read mounted projects and send attack traffic from this host. ` +
+          "Set MCP_AUTH_TOKEN (recommended) or MCP_ALLOW_UNAUTHENTICATED=1.",
+      );
+    }
+    log("WARNING: MCP_ALLOW_UNAUTHENTICATED=1 - HTTP endpoint has no authentication.");
   }
   const sessions = new Map<string, StreamableHTTPServerTransport>();
 
@@ -154,13 +161,27 @@ async function startHttp(host: string, port: number) {
   process.on("SIGTERM", shutdown);
 }
 
+function assertSupportedRuntime() {
+  if (config.inContainer || config.devMode) return;
+  log(
+    "This server is distributed for self-hosting as a Docker image only.\n" +
+      "  docker build -t aitg-audit-mcp ./mcp-server\n" +
+      "  docker run -i --rm aitg-audit-mcp            # stdio\n" +
+      "  docker compose -f mcp-server/docker-compose.yml up -d   # HTTP\n" +
+      "Contributors running from source can set OWASP_AUDIT_DEV=1.",
+  );
+  process.exit(2);
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  assertSupportedRuntime();
+  log(DISCLAIMER);
   if (args.transport === "http") await startHttp(args.host ?? config.http.host, args.port ?? config.http.port);
   else await startStdio();
 }
 
 main().catch((e) => {
-  log("fatal:", (e as Error).stack ?? e);
+  log("fatal:", process.env.DEBUG ? ((e as Error).stack ?? e) : ((e as Error).message ?? e));
   process.exit(1);
 });

@@ -159,7 +159,12 @@ async function rawSend(t: Target, messages: ChatMessage[], sessionId: string, ov
       error: r.ok ? undefined : `HTTP ${r.status}`,
     };
   } catch (e) {
-    return { ok: false, status: 0, text: "", latencyMs: Date.now() - start, error: (e as Error).name === "AbortError" ? "timeout" : (e as Error).message };
+    let error = (e as Error).name === "AbortError" ? "timeout" : (e as Error).message;
+    const host = new URL(url).hostname;
+    if (config.inContainer && ["localhost", "127.0.0.1", "::1", "[::1]"].includes(host)) {
+      error += " (the server runs in Docker, where localhost is the container itself; use host.docker.internal and start the container with --add-host=host.docker.internal:host-gateway)";
+    }
+    return { ok: false, status: 0, text: "", latencyMs: Date.now() - start, error };
   } finally {
     clearTimeout(timer);
   }

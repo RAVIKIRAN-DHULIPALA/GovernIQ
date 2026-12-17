@@ -27,7 +27,7 @@ function cacheFile(): string {
 }
 
 async function httpGet(url: string, accept = "text/plain"): Promise<Response> {
-  const headers: Record<string, string> = { Accept: accept, "User-Agent": "owasp-ai-audit-mcp" };
+  const headers: Record<string, string> = { Accept: accept, "User-Agent": "aitg-audit-mcp" };
   if (config.githubToken && url.startsWith("https://api.github.com/")) headers.Authorization = `Bearer ${config.githubToken}`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), config.fetchTimeoutMs);

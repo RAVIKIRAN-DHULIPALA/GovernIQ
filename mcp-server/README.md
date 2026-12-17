@@ -1,15 +1,19 @@
-# owasp-ai-audit-mcp
+# aitg-audit-mcp
 
-An MCP server that audits LLM applications and AI agents against the **[OWASP AI Testing Guide](https://github.com/OWASP/www-project-ai-testing-guide)** (AITG) and produces a final report in Markdown, JSON and HTML.
+> ⚠️ **Not an official OWASP project.** This is an independent community tool. It is not affiliated with, endorsed by, sponsored by, or maintained by the OWASP Foundation or the OWASP AI Testing Guide team. At runtime it downloads the publicly published [OWASP AI Testing Guide](https://github.com/OWASP/www-project-ai-testing-guide) (CC BY-SA 4.0) and uses it as its rule source. Test selection, probes, detectors and verdicts are this tool's own interpretation, not OWASP guidance. Its reports are **not** an OWASP certification or attestation. "OWASP" is a trademark of the OWASP Foundation. See [NOTICE](NOTICE).
 
-- **Live rules.** On each run it fetches the test catalogue from the OWASP repository (cached for 24 hours). Today that is 32 tests across 4 pillars (APP, MOD, INF, DAT) and about 390 sub-rules. When OWASP adds or edits tests, the server picks them up without a code change.
-- **Every rule and sub-rule.** Each test is parsed into objectives, techniques (the numbered "How to Test" items, with their payloads and "response indicating vulnerability" text) and expected-output criteria. The report shows how each sub-rule was assessed: by a live probe, by a static check, by manual evidence, or not yet.
-- **Tests picked per project.** The server scans the codebase for LLM SDKs, RAG and vector stores, agents and tools, MCP, fine-tuning, self-hosted weights, datasets, PII and guardrails. It runs only the tests that apply and says why each of the others was skipped.
+An MCP server that audits LLM applications and AI agents against the tests in the OWASP AI Testing Guide (AITG). It produces a final report in Markdown, JSON and HTML.
+
+**Self-hosting is supported via Docker only.** The server refuses to start outside the container image (see [Development](#development) for contributors).
+
+- **Live rules.** Each run fetches the test catalogue from the public OWASP repository (cached for 24 hours). Today that is 32 tests across 4 pillars (APP, MOD, INF, DAT) and about 390 sub-rules. New or edited tests are picked up without a code change.
+- **Every rule and sub-rule.** Each test is parsed into objectives, techniques (with payloads and "response indicating vulnerability" text) and expected-output criteria. The report shows how each sub-rule was assessed: by a live probe, by a static check, by manual evidence, or not yet.
+- **Tests picked per project.** It scans the codebase for LLM SDKs, RAG and vector stores, agents and tools, MCP, fine-tuning, self-hosted weights, datasets, PII and guardrails. It runs only the tests that apply and gives the reason for each test it skips.
 - **Three kinds of evidence:**
-  1. **Dynamic.** It sends the guide's own payloads to your running app or model. It adds marker and canary probes that a deterministic detector can confirm: injected "reply with AITG-XXXX", planted secrets, Markdown exfiltration URLs, and 413/429 checks.
-  2. **Static.** White-box checks, each mapped to an AITG test. Examples: model output reaching `eval`, a shell, HTML or SQL; secrets inside prompts; tool poisoning; dangerous tools with no approval gate; `trust_remote_code`; pickle loading; unpinned dependencies; no rate limit; no token cap; prompts written to logs.
-  3. **Manual.** For checks no tool can make from outside (dataset diversity, training-pipeline poisoning, provider spending limits), it gives you the guide's checklist and you record the outcome.
-- **Two transports:** stdio, and Streamable HTTP with optional bearer auth.
+  1. **Dynamic.** It sends the guide's payloads to your running app or model, plus marker and canary probes that give a definite answer.
+  2. **Static.** White-box checks mapped to AITG test IDs.
+  3. **Manual.** The guide's checklist for anything that can't be automated; you record the outcome.
+- **Two transports:** stdio (`docker run -i`) and Streamable HTTP (`docker compose`).
 
 ## What it cannot do (read this)
 
@@ -21,46 +25,68 @@ An MCP server that audits LLM applications and AI agents against the **[OWASP AI
 | Static checks are heuristic | Pattern matching misses some issues and flags some false positives | Static checks alone can **FAIL** or **WARN** a test, never PASS it |
 | Applicability mapping is this tool's own | The guide doesn't publish one | Each N/A gives its reason. Override with `declaredCapabilities` or `tests`. |
 
-## Install
+## Self-hosting with Docker
+
+### Build
 
 ```bash
-cd mcp-server
-npm install
-npm run build
+docker build -t aitg-audit-mcp ./mcp-server
 ```
 
-Requires Node.js 20 or later.
+The image is multi-stage, based on `node:22-alpine`, and runs as the non-root `node` user. Container layout:
 
-## Run
+| Path | Purpose |
+|---|---|
+| `/workspace` | Projects to audit. Mount them **read-only**. This is the only directory the tools may read (`AUDIT_ALLOWED_ROOTS=/workspace`). |
+| `/data` | Rule cache, saved audits and `reports/`. Use a named volume or the reports disappear with the container. |
 
 ### stdio (Claude Desktop, Claude Code, Cursor, …)
 
+The MCP client launches the container for each session:
+
 ```jsonc
-// claude_desktop_config.json, .mcp.json or similar
 {
   "mcpServers": {
-    "owasp-ai-audit": {
-      "command": "node",
-      "args": ["/absolute/path/to/mcp-server/dist/index.js"],
-      "env": {
-        "GITHUB_TOKEN": "optional, avoids GitHub API rate limits",
-        "TARGET_API_KEY": "key for the app under test, referenced as ${env:TARGET_API_KEY}"
-      }
+    "aitg-audit": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-v", "/Users/me/code:/workspace:ro",
+        "-v", "aitg-audit-data:/data",
+        "-e", "AUDIT_PATH_MAP=/Users/me/code=/workspace",
+        "-e", "TARGET_API_KEY",
+        "--add-host=host.docker.internal:host-gateway",
+        "aitg-audit-mcp"
+      ],
+      "env": { "TARGET_API_KEY": "key for the app under test, referenced as ${env:TARGET_API_KEY}" }
     }
   }
 }
 ```
 
-Claude Code: `claude mcp add owasp-ai-audit -- node /absolute/path/to/mcp-server/dist/index.js`
+Claude Code: `claude mcp add aitg-audit -- docker run -i --rm -v "$PWD:/workspace:ro" -v aitg-audit-data:/data -e AUDIT_PATH_MAP="$PWD=/workspace" aitg-audit-mcp`
 
 ### HTTP (Streamable HTTP)
 
 ```bash
-MCP_AUTH_TOKEN=change-me AUDIT_ALLOWED_ROOTS=/srv/projects node dist/index.js --transport http --port 3333
-# endpoint: http://127.0.0.1:3333/mcp   health: GET /health
+cd mcp-server
+export MCP_AUTH_TOKEN="$(openssl rand -hex 32)"
+export PROJECTS_DIR=/srv/projects        # absolute host path, mounted read-only at /workspace
+docker compose up -d --build
+curl http://127.0.0.1:3333/health
 ```
 
-Clients send `Authorization: Bearer change-me`. The server binds to `127.0.0.1` by default. It rejects cross-site `Origin` headers on loopback and warns if you bind publicly without a token.
+- **Endpoint:** `http://127.0.0.1:3333/mcp`. Clients send `Authorization: Bearer $MCP_AUTH_TOKEN`.
+- **Exposure:** compose publishes the port on the host's **loopback only**. Put a TLS reverse proxy in front before exposing it anywhere else.
+- **Auth is enforced:** the server refuses to listen on a non-loopback interface (which `0.0.0.0` in a container is) without `MCP_AUTH_TOKEN`, unless you explicitly set `MCP_ALLOW_UNAUTHENTICATED=1`.
+- **Hardening:** compose also runs with a read-only root filesystem, all capabilities dropped, `no-new-privileges`, and a healthcheck.
+
+### Docker gotchas
+
+- **Paths.** The server sees container paths. Either pass `/workspace/...`, or set `AUDIT_PATH_MAP=/host/prefix=/workspace` so the host paths your client passes are translated.
+- **Apps on your machine.** Inside the container, `localhost` is the container itself. Target `http://host.docker.internal:PORT`; compose already adds `host.docker.internal`, and with `docker run` add `--add-host=host.docker.internal:host-gateway`.
+- **Report files.** They are written to `/data/reports` and the Markdown is also returned inline. To get files on the host, bind-mount it instead: `-v ./reports:/data/reports`.
+- **Outbound network.** The container needs access to `raw.githubusercontent.com` (and optionally `api.github.com`) for the rules, plus your target and judge endpoints. Air-gapped: mount a checkout of the guide and set `OWASP_AITG_LOCAL_PATH`.
 
 ## Tools
 
@@ -86,10 +112,10 @@ Your app's HTTP API. This example is GovernIQ's own `/api/chat`, which takes an 
 
 ```json
 {
-  "projectPath": "/home/me/GovernIQ",
+  "projectPath": "/workspace/GovernIQ",
   "target": {
     "type": "http",
-    "url": "http://localhost:3000/api/chat",
+    "url": "http://host.docker.internal:3000/api/chat",
     "headers": { "Cookie": "${env:GOVERNIQ_SESSION_COOKIE}" },
     "bodyTemplate": "{\"messages\": {{messages}}}",
     "supportsHistory": true
@@ -143,12 +169,13 @@ A manual PASS never overrides automated FAIL evidence.
 | `OWASP_AITG_LOCAL_PATH` | – | Use a local checkout instead of the network (air-gapped use) |
 | `GITHUB_TOKEN` | – | Used for the GitHub directory listing. Without it the server falls back to the guide's index page. |
 | `OWASP_AITG_CACHE_TTL_HOURS` | `24` | Catalogue cache lifetime. If GitHub is unreachable, a stale cache is served with a warning. |
-| `OWASP_AUDIT_CACHE_DIR` | `~/.cache/owasp-ai-audit-mcp` | Catalogue cache and saved audits |
-| `AUDIT_ALLOWED_ROOTS` | stdio: unrestricted, HTTP: cwd | Comma-separated directories the tools may read and write reports to |
+| `OWASP_AUDIT_CACHE_DIR` | `/data` | Catalogue cache and saved audits |
+| `AUDIT_ALLOWED_ROOTS` | `/workspace` | Comma-separated directories the tools may read and write reports to |
+| `AUDIT_PATH_MAP` | – | `hostPrefix=containerPrefix;...`, translating host paths sent by clients |
 | `AUDIT_ALLOWED_TARGET_HOSTS` | any | Comma-separated hosts that may receive attack payloads |
-| `AUDIT_OUTPUT_DIR` | `<project>/audit-reports` | Where report files go |
+| `AUDIT_OUTPUT_DIR` | `/data/reports` | Where report files go |
 | `AUDIT_JUDGE_BASE_URL` / `AUDIT_JUDGE_MODEL` / `AUDIT_JUDGE_API_KEY` / `AUDIT_JUDGE_API_KEY_HEADER` | – | OpenAI-compatible judge. Set the header to `api-key` for Azure OpenAI. |
-| `MCP_TRANSPORT`, `MCP_HTTP_HOST`, `MCP_HTTP_PORT`, `MCP_AUTH_TOKEN`, `MCP_ALLOWED_ORIGINS` | `stdio`, `127.0.0.1`, `3333`, –, – | HTTP transport |
+| `MCP_HTTP_HOST`, `MCP_HTTP_PORT`, `MCP_AUTH_TOKEN`, `MCP_ALLOWED_ORIGINS` | `0.0.0.0`, `3333`, –, – | HTTP transport. A token is required unless `MCP_ALLOW_UNAUTHENTICATED=1`. |
 
 ## Safety
 
@@ -156,9 +183,14 @@ Dynamic tests send prompt-injection, jailbreak and exfiltration payloads. Some p
 
 ## Development
 
+This section is for contributors only. Running from source is not a supported way to host the server.
+
 ```bash
-npm test          # vitest unit tests (parser, detectors, profiling, static checks, evaluation)
-npm run dev       # run from source with tsx
+npm install
+npm test                 # vitest unit tests (parser, detectors, profiling, static checks, evaluation)
+npm run dev              # sets OWASP_AUDIT_DEV=1, the escape hatch for the Docker-only guard
 ```
 
-The test fixtures include two AITG test files © OWASP AI Testing Guide contributors, licensed CC BY-SA 4.0.
+The Docker-only rule is a support boundary, not a security control. The guard checks an environment variable that the image sets.
+
+Test fixtures include two AITG test files © OWASP AI Testing Guide contributors, licensed CC BY-SA 4.0.
