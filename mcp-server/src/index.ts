@@ -168,7 +168,7 @@ function assertSupportedRuntime() {
       "  docker build -t aitg-audit-mcp ./mcp-server\n" +
       "  docker run -i --rm aitg-audit-mcp            # stdio\n" +
       "  docker compose -f mcp-server/docker-compose.yml up -d   # HTTP\n" +
-      "Contributors running from source can set OWASP_AUDIT_DEV=1.",
+      "Contributors running from source can set AITG_AUDIT_DEV=1.",
   );
   process.exit(2);
 }

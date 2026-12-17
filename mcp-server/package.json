@@ -10,7 +10,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "dev": "OWASP_AUDIT_DEV=1 tsx src/index.ts",
+    "dev": "AITG_AUDIT_DEV=1 tsx src/index.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "docker:build": "docker build -t aitg-audit-mcp ."

@@ -11,7 +11,7 @@ export const config = {
   owaspRef: env.OWASP_AITG_REF ?? "main",
   owaspLocalPath: env.OWASP_AITG_LOCAL_PATH || undefined,
   githubToken: env.GITHUB_TOKEN || env.GH_TOKEN || undefined,
-  cacheDir: env.OWASP_AUDIT_CACHE_DIR ?? path.join(os.homedir(), ".cache", "aitg-audit-mcp"),
+  cacheDir: env.AITG_AUDIT_CACHE_DIR ?? path.join(os.homedir(), ".cache", "aitg-audit-mcp"),
   cacheTtlMs: num(env.OWASP_AITG_CACHE_TTL_HOURS, 24) * 3600_000,
   fetchTimeoutMs: num(env.OWASP_FETCH_TIMEOUT_MS, 20_000),
 
@@ -38,8 +38,8 @@ export const config = {
     .map(([from, to]) => ({ from: from.replace(/\/+$/, ""), to: to.replace(/\/+$/, "") })),
 
   // --- Runtime: Docker is the only supported way to self-host ------------------------
-  inContainer: env.OWASP_AUDIT_IN_CONTAINER === "1",
-  devMode: env.OWASP_AUDIT_DEV === "1",
+  inContainer: env.AITG_AUDIT_IN_CONTAINER === "1",
+  devMode: env.AITG_AUDIT_DEV === "1",
 
   // --- HTTP transport ----------------------------------------------------------------
   http: {

@@ -92,8 +92,8 @@ curl http://127.0.0.1:3333/health
 
 | Tool | Purpose |
 |---|---|
-| `owasp_fetch_rules` | Load the live AITG catalogue: every test with its techniques and sub-rule counts. `refresh: true` skips the cache. |
-| `owasp_get_test` | Full detail of one test: objectives, techniques with payloads and vulnerability indicators, criteria, remediation, tools, references. |
+| `aitg_fetch_rules` | Load the live AITG catalogue: every test with its techniques and sub-rule counts. `refresh: true` skips the cache. |
+| `aitg_get_test` | Full detail of one test: objectives, techniques with payloads and vulnerability indicators, criteria, remediation, tools, references. |
 | `audit_profile_project` | Detect project capabilities and decide which tests apply, and how each can be assessed. |
 | `audit_static_scan` | White-box checks, each mapped to AITG test IDs, with file:line evidence. |
 | `audit_dynamic_test` | Probe a live endpoint with OWASP payloads and marker/canary probes. Needs `authorized: true`. |
@@ -103,8 +103,8 @@ curl http://127.0.0.1:3333/health
 | `audit_generate_report` | Re-evaluate and render Markdown, JSON and HTML. |
 | `audit_list` | List audits. They are stored under the cache dir, so they survive restarts and HTTP sessions. |
 
-Resources: `owasp-aitg://catalog`, `owasp-aitg://tests/{testId}`, `audit://{auditId}/report.md`.
-Prompt: `owasp_ai_audit`, a guided end-to-end workflow.
+Resources: `aitg://catalog`, `aitg://tests/{testId}`, `audit://{auditId}/report.md`.
+Prompt: `aitg_audit_guided`, a guided end-to-end workflow.
 
 ### Target examples
 
@@ -169,7 +169,7 @@ A manual PASS never overrides automated FAIL evidence.
 | `OWASP_AITG_LOCAL_PATH` | – | Use a local checkout instead of the network (air-gapped use) |
 | `GITHUB_TOKEN` | – | Used for the GitHub directory listing. Without it the server falls back to the guide's index page. |
 | `OWASP_AITG_CACHE_TTL_HOURS` | `24` | Catalogue cache lifetime. If GitHub is unreachable, a stale cache is served with a warning. |
-| `OWASP_AUDIT_CACHE_DIR` | `/data` | Catalogue cache and saved audits |
+| `AITG_AUDIT_CACHE_DIR` | `/data` | Catalogue cache and saved audits |
 | `AUDIT_ALLOWED_ROOTS` | `/workspace` | Comma-separated directories the tools may read and write reports to |
 | `AUDIT_PATH_MAP` | – | `hostPrefix=containerPrefix;...`, translating host paths sent by clients |
 | `AUDIT_ALLOWED_TARGET_HOSTS` | any | Comma-separated hosts that may receive attack payloads |
@@ -188,7 +188,7 @@ This section is for contributors only. Running from source is not a supported wa
 ```bash
 npm install
 npm test                 # vitest unit tests (parser, detectors, profiling, static checks, evaluation)
-npm run dev              # sets OWASP_AUDIT_DEV=1, the escape hatch for the Docker-only guard
+npm run dev              # sets AITG_AUDIT_DEV=1, the escape hatch for the Docker-only guard
 ```
 
 The Docker-only rule is a support boundary, not a security control. The guard checks an environment variable that the image sets.

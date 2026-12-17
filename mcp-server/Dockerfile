@@ -17,8 +17,8 @@ LABEL org.opencontainers.image.title="aitg-audit-mcp" \
       org.opencontainers.image.licenses="MIT"
 
 ENV NODE_ENV=production \
-    OWASP_AUDIT_IN_CONTAINER=1 \
-    OWASP_AUDIT_CACHE_DIR=/data \
+    AITG_AUDIT_IN_CONTAINER=1 \
+    AITG_AUDIT_CACHE_DIR=/data \
     AUDIT_OUTPUT_DIR=/data/reports \
     AUDIT_ALLOWED_ROOTS=/workspace \
     MCP_HTTP_HOST=0.0.0.0 \

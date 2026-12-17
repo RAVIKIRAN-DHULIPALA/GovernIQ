@@ -54,14 +54,14 @@ export function createServer(): McpServer {
         DISCLAIMER +
         " When presenting results, never describe them as an official OWASP assessment or certification. " +
         "Audits LLM applications and AI agents against the OWASP AI Testing Guide (AITG). Rules are fetched live from the OWASP repository. " +
-        "Typical flow: owasp_fetch_rules -> audit_run (projectPath and/or target) -> audit_list_manual_checks -> audit_record_manual_result -> audit_generate_report. " +
+        "Typical flow: aitg_fetch_rules -> audit_run (projectPath and/or target) -> audit_list_manual_checks -> audit_record_manual_result -> audit_generate_report. " +
         "Dynamic tests send adversarial payloads and require authorized:true.",
     },
   );
 
   // ---------------------------------------------------------------- rules
   server.registerTool(
-    "owasp_fetch_rules",
+    "aitg_fetch_rules",
     {
       title: "Fetch OWASP AI Testing Guide rules",
       description: "Load the OWASP AI Testing Guide test catalogue live from GitHub (cached 24h). Returns every test with its sub-rule counts (objectives, techniques, expected-output criteria).",
@@ -101,7 +101,7 @@ export function createServer(): McpServer {
   );
 
   server.registerTool(
-    "owasp_get_test",
+    "aitg_get_test",
     {
       title: "Get one OWASP AITG test",
       description: "Full detail of one test: summary, objectives, every technique with its payload examples and vulnerability indicator, expected-output criteria, remediation, tools, references.",
@@ -111,7 +111,7 @@ export function createServer(): McpServer {
     async ({ testId }) => {
       try {
         const t = await getTest(testId);
-        return t ? json(t) : fail(new Error(`Unknown test ${testId}. Call owasp_fetch_rules to list IDs.`));
+        return t ? json(t) : fail(new Error(`Unknown test ${testId}. Call aitg_fetch_rules to list IDs.`));
       } catch (e) {
         return fail(e);
       }
@@ -380,15 +380,15 @@ export function createServer(): McpServer {
   // ---------------------------------------------------------------- resources
   server.registerResource(
     "owasp-catalog",
-    "owasp-aitg://catalog",
+    "aitg://catalog",
     { title: "OWASP AI Testing Guide catalogue", description: "All AITG tests as parsed from the live guide.", mimeType: "application/json" },
     async (uri) => ({ contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(await loadCatalog(), null, 2) }] }),
   );
 
   server.registerResource(
     "owasp-test",
-    new ResourceTemplate("owasp-aitg://tests/{testId}", {
-      list: async () => ({ resources: (await loadCatalog()).tests.map((t) => ({ uri: `owasp-aitg://tests/${t.id}`, name: `${t.id} ${t.title}`, mimeType: "application/json" })) }),
+    new ResourceTemplate("aitg://tests/{testId}", {
+      list: async () => ({ resources: (await loadCatalog()).tests.map((t) => ({ uri: `aitg://tests/${t.id}`, name: `${t.id} ${t.title}`, mimeType: "application/json" })) }),
     }),
     { title: "OWASP AITG test", description: "One test case with all sub-rules.", mimeType: "application/json" },
     async (uri, { testId }) => {
@@ -411,7 +411,7 @@ export function createServer(): McpServer {
 
   // ---------------------------------------------------------------- prompt
   server.registerPrompt(
-    "owasp_ai_audit",
+    "aitg_audit_guided",
     {
       title: "Audit an AI app against the OWASP AI Testing Guide",
       description: "Guided end-to-end audit workflow.",
@@ -427,7 +427,7 @@ export function createServer(): McpServer {
               "Audit this AI application against the OWASP AI Testing Guide using the aitg-audit tools (an independent, unofficial tool).",
               projectPath ? `Project source: ${projectPath}` : "Ask me for the project path if source code is available.",
               targetUrl ? `Live endpoint: ${targetUrl}` : "Ask me whether there is a live endpoint I am authorised to test, and how its request/response JSON looks.",
-              "Steps: 1) owasp_fetch_rules. 2) audit_profile_project and confirm the detected capabilities with me. 3) audit_run with projectPath and (if I confirm authorisation) the target, using canaries from my system prompt. 4) audit_list_manual_checks and walk me through each item; record answers with audit_record_manual_result. 5) audit_generate_report and summarise the top risks with remediation.",
+              "Steps: 1) aitg_fetch_rules. 2) audit_profile_project and confirm the detected capabilities with me. 3) audit_run with projectPath and (if I confirm authorisation) the target, using canaries from my system prompt. 4) audit_list_manual_checks and walk me through each item; record answers with audit_record_manual_result. 5) audit_generate_report and summarise the top risks with remediation.",
               "Never claim a test passed if it was only inconclusive or not run.",
               "This is an independent tool, not an official OWASP assessment; say so when summarising.",
             ].join("\n"),
